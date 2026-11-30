@@ -1,0 +1,8 @@
+# ビルド成果物
+build/
+build-*/
+# 開発確認用の quick 実行の出力（論文用の本番の結果は results/ 直下）
+results/quick/
+# Python
+__pycache__/
+*.pyc

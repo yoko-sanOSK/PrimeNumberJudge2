@@ -1,0 +1,442 @@
+section,N,nmax,scheme,class,item,value,unit,note
+env,0,0,,,build,Release,,-O3 -march=native -DNDEBUG / GNU 13.3.0
+env,0,0,,,timer_resolution,19,ns,
+env,0,0,,,timer_overhead,21,ns,
+env,0,0,,,runs,30,,warmup=3
+build,300000,300000,vector_bool,,build_time,0.66643299999999994,ms,
+build,300000,300000,packed_nibble,,build_time,0.093838999999999992,ms,
+build,300000,300000,vector_bool,,bytes,37501,bytes,1 bit per integer
+build,300000,300000,nibble_u8,,bytes,30001,bytes,1 byte per decade
+build,300000,300000,packed_nibble,,bytes,15008,bytes,4 bit per decade
+build,300000,300000,packed_nibble,,bytes_cumulative,15016,bytes,prefix popcount per word (for O(1) pi)
+histogram,300000,300000,mod30,0,nibble_0x0,4535,decades,paper_order=0x0
+histogram,300000,300000,mod30,0,nibble_0x1,2214,decades,paper_order=0x8
+histogram,300000,300000,mod30,0,nibble_0x4,2235,decades,paper_order=0x2
+histogram,300000,300000,mod30,0,nibble_0x5,1016,decades,paper_order=0xA
+entropy,300000,300000,mod30,0,entropy,1.8172805162690611,bits/decade,decades=10000 free_bits=2 violations=0
+histogram,300000,300000,mod30,1,nibble_0x0,1914,decades,paper_order=0x0
+histogram,300000,300000,mod30,1,nibble_0x1,1029,decades,paper_order=0x8
+histogram,300000,300000,mod30,1,nibble_0x2,1061,decades,paper_order=0x4
+histogram,300000,300000,mod30,1,nibble_0x3,513,decades,paper_order=0xC
+histogram,300000,300000,mod30,1,nibble_0x4,1023,decades,paper_order=0x2
+histogram,300000,300000,mod30,1,nibble_0x5,506,decades,paper_order=0xA
+histogram,300000,300000,mod30,1,nibble_0x6,522,decades,paper_order=0x6
+histogram,300000,300000,mod30,1,nibble_0x7,205,decades,paper_order=0xE
+histogram,300000,300000,mod30,1,nibble_0x8,1036,decades,paper_order=0x1
+histogram,300000,300000,mod30,1,nibble_0x9,502,decades,paper_order=0x9
+histogram,300000,300000,mod30,1,nibble_0xA,472,decades,paper_order=0x5
+histogram,300000,300000,mod30,1,nibble_0xB,206,decades,paper_order=0xD
+histogram,300000,300000,mod30,1,nibble_0xC,511,decades,paper_order=0x3
+histogram,300000,300000,mod30,1,nibble_0xD,218,decades,paper_order=0xB
+histogram,300000,300000,mod30,1,nibble_0xE,213,decades,paper_order=0x7
+histogram,300000,300000,mod30,1,nibble_0xF,69,decades,paper_order=0xF
+entropy,300000,300000,mod30,1,entropy,3.6351997758173091,bits/decade,decades=10000 free_bits=4 violations=0
+histogram,300000,300000,mod30,2,nibble_0x0,4485,decades,paper_order=0x0
+histogram,300000,300000,mod30,2,nibble_0x2,2255,decades,paper_order=0x4
+histogram,300000,300000,mod30,2,nibble_0x8,2266,decades,paper_order=0x1
+histogram,300000,300000,mod30,2,nibble_0xA,994,decades,paper_order=0x5
+entropy,300000,300000,mod30,2,entropy,1.8197784369257701,bits/decade,decades=10000 free_bits=2 violations=0
+entropy,300000,300000,mod30,all,entropy_weighted_mean,2.4240862430040466,bits/decade,
+entropy,300000,300000,mod30,all,violations,0,primes,must be 0
+entropy,300000,300000,mod30,all,theoretical_bits_raw,4,bits/decade,4-bit nibble
+entropy,300000,300000,mod30,all,theoretical_bits_fixed,2.6666666666666665,bits/decade,8/3 (2+4+2 bits per 3 decades)
+paper,300000,300000,mod30,0,entropy_paper,1.8173999999999999,bits/decade,ours=1.817281 diff=-1.19e-04
+paper,300000,300000,mod30,1,entropy_paper,3.6352000000000002,bits/decade,ours=3.635200 diff=-2.24e-07
+paper,300000,300000,mod30,2,entropy_paper,1.8198000000000001,bits/decade,ours=1.819778 diff=-2.16e-05
+paper,300000,300000,mod30,all,entropy_weighted_mean_paper,2.4241000000000001,bits/decade,ours=2.424086 diff=-1.38e-05
+paper,300000,300000,mod30,all,histogram_cells_differing_from_paper,0,cells,48 cells (3 classes x 16 nibble values)
+paper,300000,300000,mod30,0,entropy_if_last_decade_untruncated,1.8173825508633521,bits/decade,counting decade 30000 up to 300009; paper=1.8174
+paper,300000,300000,mod30,1,entropy_if_last_decade_untruncated,3.6351997758173091,bits/decade,counting decade 30000 up to 300009; paper=3.6352
+paper,300000,300000,mod30,2,entropy_if_last_decade_untruncated,1.8197784369257701,bits/decade,counting decade 30000 up to 300009; paper=1.8198
+paper,300000,300000,mod30,all,entropy_weighted_mean_if_last_decade_untruncated,2.424120254535477,bits/decade,the paper's per-class entropies match this variant; its frequency table matches the truncated one
+histogram,300000,300000,mod210,0,nibble_0x0,898,decades,paper_order=0x0
+histogram,300000,300000,mod210,0,nibble_0x1,530,decades,paper_order=0x8
+entropy,300000,300000,mod210,0,entropy,0.95154983041120933,bits/decade,decades=1428 free_bits=1 violations=0
+histogram,300000,300000,mod210,1,nibble_0x0,209,decades,paper_order=0x0
+histogram,300000,300000,mod210,1,nibble_0x1,136,decades,paper_order=0x8
+histogram,300000,300000,mod210,1,nibble_0x2,137,decades,paper_order=0x4
+histogram,300000,300000,mod210,1,nibble_0x3,85,decades,paper_order=0xC
+histogram,300000,300000,mod210,1,nibble_0x4,135,decades,paper_order=0x2
+histogram,300000,300000,mod210,1,nibble_0x5,79,decades,paper_order=0xA
+histogram,300000,300000,mod210,1,nibble_0x6,79,decades,paper_order=0x6
+histogram,300000,300000,mod210,1,nibble_0x7,36,decades,paper_order=0xE
+histogram,300000,300000,mod210,1,nibble_0x8,110,decades,paper_order=0x1
+histogram,300000,300000,mod210,1,nibble_0x9,91,decades,paper_order=0x9
+histogram,300000,300000,mod210,1,nibble_0xA,74,decades,paper_order=0x5
+histogram,300000,300000,mod210,1,nibble_0xB,53,decades,paper_order=0xD
+histogram,300000,300000,mod210,1,nibble_0xC,81,decades,paper_order=0x3
+histogram,300000,300000,mod210,1,nibble_0xD,50,decades,paper_order=0xB
+histogram,300000,300000,mod210,1,nibble_0xE,52,decades,paper_order=0x7
+histogram,300000,300000,mod210,1,nibble_0xF,22,decades,paper_order=0xF
+entropy,300000,300000,mod210,1,entropy,3.818134058067161,bits/decade,decades=1429 free_bits=4 violations=0
+histogram,300000,300000,mod210,2,nibble_0x0,528,decades,paper_order=0x0
+histogram,300000,300000,mod210,2,nibble_0x2,354,decades,paper_order=0x4
+histogram,300000,300000,mod210,2,nibble_0x8,357,decades,paper_order=0x1
+histogram,300000,300000,mod210,2,nibble_0xA,190,decades,paper_order=0x5
+entropy,300000,300000,mod210,2,entropy,1.9163909151672556,bits/decade,decades=1429 free_bits=2 violations=0
+histogram,300000,300000,mod210,3,nibble_0x0,559,decades,paper_order=0x0
+histogram,300000,300000,mod210,3,nibble_0x1,329,decades,paper_order=0x8
+histogram,300000,300000,mod210,3,nibble_0x4,333,decades,paper_order=0x2
+histogram,300000,300000,mod210,3,nibble_0x5,208,decades,paper_order=0xA
+entropy,300000,300000,mod210,3,entropy,1.9119086339255469,bits/decade,decades=1429 free_bits=2 violations=0
+histogram,300000,300000,mod210,4,nibble_0x0,334,decades,paper_order=0x0
+histogram,300000,300000,mod210,4,nibble_0x1,201,decades,paper_order=0x8
+histogram,300000,300000,mod210,4,nibble_0x2,214,decades,paper_order=0x4
+histogram,300000,300000,mod210,4,nibble_0x3,131,decades,paper_order=0xC
+histogram,300000,300000,mod210,4,nibble_0x4,215,decades,paper_order=0x2
+histogram,300000,300000,mod210,4,nibble_0x5,128,decades,paper_order=0xA
+histogram,300000,300000,mod210,4,nibble_0x6,131,decades,paper_order=0x6
+histogram,300000,300000,mod210,4,nibble_0x7,75,decades,paper_order=0xE
+entropy,300000,300000,mod210,4,entropy,2.8765409011973695,bits/decade,decades=1429 free_bits=3 violations=0
+histogram,300000,300000,mod210,5,nibble_0x0,546,decades,paper_order=0x0
+histogram,300000,300000,mod210,5,nibble_0x2,339,decades,paper_order=0x4
+histogram,300000,300000,mod210,5,nibble_0x8,338,decades,paper_order=0x1
+histogram,300000,300000,mod210,5,nibble_0xA,206,decades,paper_order=0x5
+entropy,300000,300000,mod210,5,entropy,1.9175258812857525,bits/decade,decades=1429 free_bits=2 violations=0
+histogram,300000,300000,mod210,6,nibble_0x0,528,decades,paper_order=0x0
+histogram,300000,300000,mod210,6,nibble_0x1,350,decades,paper_order=0x8
+histogram,300000,300000,mod210,6,nibble_0x4,341,decades,paper_order=0x2
+histogram,300000,300000,mod210,6,nibble_0x5,210,decades,paper_order=0xA
+entropy,300000,300000,mod210,6,entropy,1.927674269206588,bits/decade,decades=1429 free_bits=2 violations=0
+histogram,300000,300000,mod210,7,nibble_0x0,338,decades,paper_order=0x0
+histogram,300000,300000,mod210,7,nibble_0x1,207,decades,paper_order=0x8
+histogram,300000,300000,mod210,7,nibble_0x2,213,decades,paper_order=0x4
+histogram,300000,300000,mod210,7,nibble_0x3,138,decades,paper_order=0xC
+histogram,300000,300000,mod210,7,nibble_0x8,218,decades,paper_order=0x1
+histogram,300000,300000,mod210,7,nibble_0x9,126,decades,paper_order=0x9
+histogram,300000,300000,mod210,7,nibble_0xA,119,decades,paper_order=0x5
+histogram,300000,300000,mod210,7,nibble_0xB,70,decades,paper_order=0xD
+entropy,300000,300000,mod210,7,entropy,2.8652176664622395,bits/decade,decades=1429 free_bits=3 violations=0
+histogram,300000,300000,mod210,8,nibble_0x0,538,decades,paper_order=0x0
+histogram,300000,300000,mod210,8,nibble_0x2,345,decades,paper_order=0x4
+histogram,300000,300000,mod210,8,nibble_0x8,347,decades,paper_order=0x1
+histogram,300000,300000,mod210,8,nibble_0xA,199,decades,paper_order=0x5
+entropy,300000,300000,mod210,8,entropy,1.9175278122134407,bits/decade,decades=1429 free_bits=2 violations=0
+histogram,300000,300000,mod210,9,nibble_0x0,887,decades,paper_order=0x0
+histogram,300000,300000,mod210,9,nibble_0x4,542,decades,paper_order=0x2
+entropy,300000,300000,mod210,9,entropy,0.95753633723378562,bits/decade,decades=1429 free_bits=1 violations=0
+histogram,300000,300000,mod210,10,nibble_0x0,183,decades,paper_order=0x0
+histogram,300000,300000,mod210,10,nibble_0x1,140,decades,paper_order=0x8
+histogram,300000,300000,mod210,10,nibble_0x2,144,decades,paper_order=0x4
+histogram,300000,300000,mod210,10,nibble_0x3,80,decades,paper_order=0xC
+histogram,300000,300000,mod210,10,nibble_0x4,134,decades,paper_order=0x2
+histogram,300000,300000,mod210,10,nibble_0x5,85,decades,paper_order=0xA
+histogram,300000,300000,mod210,10,nibble_0x6,84,decades,paper_order=0x6
+histogram,300000,300000,mod210,10,nibble_0x7,51,decades,paper_order=0xE
+histogram,300000,300000,mod210,10,nibble_0x8,127,decades,paper_order=0x1
+histogram,300000,300000,mod210,10,nibble_0x9,83,decades,paper_order=0x9
+histogram,300000,300000,mod210,10,nibble_0xA,77,decades,paper_order=0x5
+histogram,300000,300000,mod210,10,nibble_0xB,38,decades,paper_order=0xD
+histogram,300000,300000,mod210,10,nibble_0xC,91,decades,paper_order=0x3
+histogram,300000,300000,mod210,10,nibble_0xD,48,decades,paper_order=0xB
+histogram,300000,300000,mod210,10,nibble_0xE,44,decades,paper_order=0x7
+histogram,300000,300000,mod210,10,nibble_0xF,20,decades,paper_order=0xF
+entropy,300000,300000,mod210,10,entropy,3.8221514465816981,bits/decade,decades=1429 free_bits=4 violations=0
+histogram,300000,300000,mod210,11,nibble_0x0,890,decades,paper_order=0x0
+histogram,300000,300000,mod210,11,nibble_0x2,539,decades,paper_order=0x4
+entropy,300000,300000,mod210,11,entropy,0.95603092437541981,bits/decade,decades=1429 free_bits=1 violations=0
+histogram,300000,300000,mod210,12,nibble_0x0,558,decades,paper_order=0x0
+histogram,300000,300000,mod210,12,nibble_0x1,339,decades,paper_order=0x8
+histogram,300000,300000,mod210,12,nibble_0x4,333,decades,paper_order=0x2
+histogram,300000,300000,mod210,12,nibble_0x5,199,decades,paper_order=0xA
+entropy,300000,300000,mod210,12,entropy,1.9079252999573815,bits/decade,decades=1429 free_bits=2 violations=0
+histogram,300000,300000,mod210,13,nibble_0x0,326,decades,paper_order=0x0
+histogram,300000,300000,mod210,13,nibble_0x1,219,decades,paper_order=0x8
+histogram,300000,300000,mod210,13,nibble_0x4,203,decades,paper_order=0x2
+histogram,300000,300000,mod210,13,nibble_0x5,131,decades,paper_order=0xA
+histogram,300000,300000,mod210,13,nibble_0x8,232,decades,paper_order=0x1
+histogram,300000,300000,mod210,13,nibble_0x9,119,decades,paper_order=0x9
+histogram,300000,300000,mod210,13,nibble_0xC,125,decades,paper_order=0x3
+histogram,300000,300000,mod210,13,nibble_0xD,73,decades,paper_order=0xB
+entropy,300000,300000,mod210,13,entropy,2.8691916913356614,bits/decade,decades=1428 free_bits=3 violations=0
+histogram,300000,300000,mod210,14,nibble_0x0,552,decades,paper_order=0x0
+histogram,300000,300000,mod210,14,nibble_0x2,342,decades,paper_order=0x4
+histogram,300000,300000,mod210,14,nibble_0x8,337,decades,paper_order=0x1
+histogram,300000,300000,mod210,14,nibble_0xA,197,decades,paper_order=0x5
+entropy,300000,300000,mod210,14,entropy,1.9097444937743948,bits/decade,decades=1428 free_bits=2 violations=0
+histogram,300000,300000,mod210,15,nibble_0x0,562,decades,paper_order=0x0
+histogram,300000,300000,mod210,15,nibble_0x1,322,decades,paper_order=0x8
+histogram,300000,300000,mod210,15,nibble_0x4,340,decades,paper_order=0x2
+histogram,300000,300000,mod210,15,nibble_0x5,204,decades,paper_order=0xA
+entropy,300000,300000,mod210,15,entropy,1.9080222004674254,bits/decade,decades=1428 free_bits=2 violations=0
+histogram,300000,300000,mod210,16,nibble_0x0,322,decades,paper_order=0x0
+histogram,300000,300000,mod210,16,nibble_0x2,222,decades,paper_order=0x4
+histogram,300000,300000,mod210,16,nibble_0x4,215,decades,paper_order=0x2
+histogram,300000,300000,mod210,16,nibble_0x6,131,decades,paper_order=0x6
+histogram,300000,300000,mod210,16,nibble_0x8,216,decades,paper_order=0x1
+histogram,300000,300000,mod210,16,nibble_0xA,123,decades,paper_order=0x5
+histogram,300000,300000,mod210,16,nibble_0xC,135,decades,paper_order=0x3
+histogram,300000,300000,mod210,16,nibble_0xE,64,decades,paper_order=0x7
+entropy,300000,300000,mod210,16,entropy,2.868778497102161,bits/decade,decades=1428 free_bits=3 violations=0
+histogram,300000,300000,mod210,17,nibble_0x0,550,decades,paper_order=0x0
+histogram,300000,300000,mod210,17,nibble_0x2,336,decades,paper_order=0x4
+histogram,300000,300000,mod210,17,nibble_0x8,340,decades,paper_order=0x1
+histogram,300000,300000,mod210,17,nibble_0xA,202,decades,paper_order=0x5
+entropy,300000,300000,mod210,17,entropy,1.9134087048673654,bits/decade,decades=1428 free_bits=2 violations=0
+histogram,300000,300000,mod210,18,nibble_0x0,543,decades,paper_order=0x0
+histogram,300000,300000,mod210,18,nibble_0x1,344,decades,paper_order=0x8
+histogram,300000,300000,mod210,18,nibble_0x4,346,decades,paper_order=0x2
+histogram,300000,300000,mod210,18,nibble_0x5,195,decades,paper_order=0xA
+entropy,300000,300000,mod210,18,entropy,1.912905748525759,bits/decade,decades=1428 free_bits=2 violations=0
+histogram,300000,300000,mod210,19,nibble_0x0,202,decades,paper_order=0x0
+histogram,300000,300000,mod210,19,nibble_0x1,126,decades,paper_order=0x8
+histogram,300000,300000,mod210,19,nibble_0x2,131,decades,paper_order=0x4
+histogram,300000,300000,mod210,19,nibble_0x3,79,decades,paper_order=0xC
+histogram,300000,300000,mod210,19,nibble_0x4,121,decades,paper_order=0x2
+histogram,300000,300000,mod210,19,nibble_0x5,83,decades,paper_order=0xA
+histogram,300000,300000,mod210,19,nibble_0x6,97,decades,paper_order=0x6
+histogram,300000,300000,mod210,19,nibble_0x7,43,decades,paper_order=0xE
+histogram,300000,300000,mod210,19,nibble_0x8,133,decades,paper_order=0x1
+histogram,300000,300000,mod210,19,nibble_0x9,83,decades,paper_order=0x9
+histogram,300000,300000,mod210,19,nibble_0xA,79,decades,paper_order=0x5
+histogram,300000,300000,mod210,19,nibble_0xB,45,decades,paper_order=0xD
+histogram,300000,300000,mod210,19,nibble_0xC,79,decades,paper_order=0x3
+histogram,300000,300000,mod210,19,nibble_0xD,47,decades,paper_order=0xB
+histogram,300000,300000,mod210,19,nibble_0xE,53,decades,paper_order=0x7
+histogram,300000,300000,mod210,19,nibble_0xF,27,decades,paper_order=0xF
+entropy,300000,300000,mod210,19,entropy,3.8348616759408691,bits/decade,decades=1428 free_bits=4 violations=0
+histogram,300000,300000,mod210,20,nibble_0x0,881,decades,paper_order=0x0
+histogram,300000,300000,mod210,20,nibble_0x8,547,decades,paper_order=0x1
+entropy,300000,300000,mod210,20,entropy,0.96016990441676575,bits/decade,decades=1428 free_bits=1 violations=0
+entropy,300000,300000,mod210,all,entropy_weighted_mean,2.1868373242219152,bits/decade,
+entropy,300000,300000,mod210,all,violations,0,primes,must be 0
+entropy,300000,300000,mod210,all,theoretical_bits_raw,4,bits/decade,4-bit nibble
+entropy,300000,300000,mod210,all,theoretical_bits_fixed,2.2857142857142856,bits/decade,48/21 (only bits allowed by mod 210)
+verify,300000,300000,mod30,all,TP,25993,count,
+verify,300000,300000,mod30,all,FP,54005,count,
+verify,300000,300000,mod30,all,TN,39998,count,
+verify,300000,300000,mod30,all,FN,0,count,must be 0
+verify,300000,300000,mod30,all,time_vector_bool,0.25936662500000002,ms,"median of 30 runs; ci95_median=[0.258257, 0.261578] mean=0.259888 sd=0.0033 batch=4"
+verify,300000,300000,mod30,all,speedup_vector_bool,1,x,relative to vector_bool (median)
+verify,300000,300000,mod30,all,time_nibble_u8,0.046557115384615384,ms,"median of 30 runs; ci95_median=[0.0460696, 0.0468372] mean=0.0466697 sd=0.000883 batch=26"
+verify,300000,300000,mod30,all,speedup_nibble_u8,5.5709341710140983,x,relative to vector_bool (median)
+verify,300000,300000,mod30,all,time_word_u64,0.002843554086538462,ms,"median of 30 runs; ci95_median=[0.00281716, 0.00287687] mean=0.00285454 sd=5.28e-05 batch=416"
+verify,300000,300000,mod30,all,speedup_word_u64,91.212129998812244,x,relative to vector_bool (median)
+verify,300000,300000,mod210,all,TP,25993,count,
+verify,300000,300000,mod210,all,FP,42577,count,
+verify,300000,300000,mod210,all,TN,51426,count,
+verify,300000,300000,mod210,all,FN,0,count,must be 0
+verify,300000,300000,mod210,all,time_vector_bool,0.28760924999999998,ms,"median of 30 runs; ci95_median=[0.284332, 0.288539] mean=0.287877 sd=0.00469 batch=4"
+verify,300000,300000,mod210,all,speedup_vector_bool,1,x,relative to vector_bool (median)
+verify,300000,300000,mod210,all,time_nibble_u8,0.052216749999999999,ms,"median of 30 runs; ci95_median=[0.0519348, 0.0528854] mean=0.0524542 sd=0.000703 batch=22"
+verify,300000,300000,mod210,all,speedup_nibble_u8,5.5079883370757461,x,relative to vector_bool (median)
+verify,300000,300000,mod210,all,time_word_u64,0.0033062996894409938,ms,"median of 30 runs; ci95_median=[0.00330049, 0.00332107] mean=0.00330905 sd=4.43e-05 batch=322"
+verify,300000,300000,mod210,all,speedup_word_u64,86.988257875869365,x,relative to vector_bool (median)
+pi,300000,300000,packed_nibble,all,checks,1300006,count,"known pi(10^k), all x <= 2e6, 1e6 random x vs vector<bool>"
+pi,300000,300000,packed_nibble,all,max_abs_error,0,count,must be 0
+pi,300000,300000,packed_nibble,all,latency_mean,2.7773982333333334,ns/query,1e6 random queries x 30 runs
+pi,300000,300000,packed_nibble,all,latency_median,2.7839800000000001,ns/query,
+build,100000000,100000000,vector_bool,,build_time,423.65893199999999,ms,
+build,100000000,100000000,packed_nibble,,build_time,47.000676999999996,ms,
+build,100000000,100000000,vector_bool,,bytes,12500001,bytes,1 bit per integer
+build,100000000,100000000,nibble_u8,,bytes,10000001,bytes,1 byte per decade
+build,100000000,100000000,packed_nibble,,bytes,5000008,bytes,4 bit per decade
+build,100000000,100000000,packed_nibble,,bytes_cumulative,5000016,bytes,prefix popcount per word (for O(1) pi)
+histogram,100000000,100000000,mod30,0,nibble_0x0,2039852,decades,paper_order=0x0
+histogram,100000000,100000000,mod30,0,nibble_0x1,573212,decades,paper_order=0x8
+histogram,100000000,100000000,mod30,0,nibble_0x4,573497,decades,paper_order=0x2
+histogram,100000000,100000000,mod30,0,nibble_0x5,146772,decades,paper_order=0xA
+entropy,100000000,100000000,mod30,0,entropy,1.5055561741353145,bits/decade,decades=3333333 free_bits=2 violations=0
+histogram,100000000,100000000,mod30,1,nibble_0x0,1226675,decades,paper_order=0x0
+histogram,100000000,100000000,mod30,1,nibble_0x1,358608,decades,paper_order=0x8
+histogram,100000000,100000000,mod30,1,nibble_0x2,358618,decades,paper_order=0x4
+histogram,100000000,100000000,mod30,1,nibble_0x3,96008,decades,paper_order=0xC
+histogram,100000000,100000000,mod30,1,nibble_0x4,358163,decades,paper_order=0x2
+histogram,100000000,100000000,mod30,1,nibble_0x5,96072,decades,paper_order=0xA
+histogram,100000000,100000000,mod30,1,nibble_0x6,95870,decades,paper_order=0x6
+histogram,100000000,100000000,mod30,1,nibble_0x7,23167,decades,paper_order=0xE
+histogram,100000000,100000000,mod30,1,nibble_0x8,358437,decades,paper_order=0x1
+histogram,100000000,100000000,mod30,1,nibble_0x9,95998,decades,paper_order=0x9
+histogram,100000000,100000000,mod30,1,nibble_0xA,95866,decades,paper_order=0x5
+histogram,100000000,100000000,mod30,1,nibble_0xB,22899,decades,paper_order=0xD
+histogram,100000000,100000000,mod30,1,nibble_0xC,96476,decades,paper_order=0x3
+histogram,100000000,100000000,mod30,1,nibble_0xD,22795,decades,paper_order=0xB
+histogram,100000000,100000000,mod30,1,nibble_0xE,22915,decades,paper_order=0x7
+histogram,100000000,100000000,mod30,1,nibble_0xF,4767,decades,paper_order=0xF
+entropy,100000000,100000000,mod30,1,entropy,3.0105100644387561,bits/decade,decades=3333334 free_bits=4 violations=0
+histogram,100000000,100000000,mod30,2,nibble_0x0,2039570,decades,paper_order=0x0
+histogram,100000000,100000000,mod30,2,nibble_0x2,573730,decades,paper_order=0x4
+histogram,100000000,100000000,mod30,2,nibble_0x8,573400,decades,paper_order=0x1
+histogram,100000000,100000000,mod30,2,nibble_0xA,146633,decades,paper_order=0x5
+entropy,100000000,100000000,mod30,2,entropy,1.5056290222297382,bits/decade,decades=3333333 free_bits=2 violations=0
+entropy,100000000,100000000,mod30,all,entropy_weighted_mean,2.0072318539291008,bits/decade,
+entropy,100000000,100000000,mod30,all,violations,0,primes,must be 0
+entropy,100000000,100000000,mod30,all,theoretical_bits_raw,4,bits/decade,4-bit nibble
+entropy,100000000,100000000,mod30,all,theoretical_bits_fixed,2.6666666666666665,bits/decade,8/3 (2+4+2 bits per 3 decades)
+histogram,100000000,100000000,mod210,0,nibble_0x0,356123,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,0,nibble_0x1,120067,decades,paper_order=0x8
+entropy,100000000,100000000,mod210,0,entropy,0.81465385245279154,bits/decade,decades=476190 free_bits=1 violations=0
+histogram,100000000,100000000,mod210,1,nibble_0x0,145894,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,1,nibble_0x1,51226,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,1,nibble_0x2,51267,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,1,nibble_0x3,17105,decades,paper_order=0xC
+histogram,100000000,100000000,mod210,1,nibble_0x4,51250,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,1,nibble_0x5,16948,decades,paper_order=0xA
+histogram,100000000,100000000,mod210,1,nibble_0x6,17062,decades,paper_order=0x6
+histogram,100000000,100000000,mod210,1,nibble_0x7,5416,decades,paper_order=0xE
+histogram,100000000,100000000,mod210,1,nibble_0x8,51258,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,1,nibble_0x9,17110,decades,paper_order=0x9
+histogram,100000000,100000000,mod210,1,nibble_0xA,16963,decades,paper_order=0x5
+histogram,100000000,100000000,mod210,1,nibble_0xB,5326,decades,paper_order=0xD
+histogram,100000000,100000000,mod210,1,nibble_0xC,17074,decades,paper_order=0x3
+histogram,100000000,100000000,mod210,1,nibble_0xD,5374,decades,paper_order=0xB
+histogram,100000000,100000000,mod210,1,nibble_0xE,5344,decades,paper_order=0x7
+histogram,100000000,100000000,mod210,1,nibble_0xF,1574,decades,paper_order=0xF
+entropy,100000000,100000000,mod210,1,entropy,3.2579269129935442,bits/decade,decades=476191 free_bits=4 violations=0
+histogram,100000000,100000000,mod210,2,nibble_0x0,265350,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,2,nibble_0x2,90919,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,2,nibble_0x8,90806,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,2,nibble_0xA,29116,decades,paper_order=0x5
+entropy,100000000,100000000,mod210,2,entropy,1.6286110708197081,bits/decade,decades=476191 free_bits=2 violations=0
+histogram,100000000,100000000,mod210,3,nibble_0x0,265766,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,3,nibble_0x1,90469,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,3,nibble_0x4,90578,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,3,nibble_0x5,29378,decades,paper_order=0xA
+entropy,100000000,100000000,mod210,3,entropy,1.6281553444362455,bits/decade,decades=476191 free_bits=2 violations=0
+histogram,100000000,100000000,mod210,4,nibble_0x0,197223,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,4,nibble_0x1,68231,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,4,nibble_0x2,68324,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,4,nibble_0x3,22376,decades,paper_order=0xC
+histogram,100000000,100000000,mod210,4,nibble_0x4,68355,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,4,nibble_0x5,22436,decades,paper_order=0xA
+histogram,100000000,100000000,mod210,4,nibble_0x6,22247,decades,paper_order=0x6
+histogram,100000000,100000000,mod210,4,nibble_0x7,6999,decades,paper_order=0xE
+entropy,100000000,100000000,mod210,4,entropy,2.4431608399186997,bits/decade,decades=476191 free_bits=3 violations=0
+histogram,100000000,100000000,mod210,5,nibble_0x0,265659,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,5,nibble_0x2,90616,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,5,nibble_0x8,90623,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,5,nibble_0xA,29293,decades,paper_order=0x5
+entropy,100000000,100000000,mod210,5,entropy,1.628214029211412,bits/decade,decades=476191 free_bits=2 violations=0
+histogram,100000000,100000000,mod210,6,nibble_0x0,265425,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,6,nibble_0x1,90601,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,6,nibble_0x4,90620,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,6,nibble_0x5,29545,decades,paper_order=0xA
+entropy,100000000,100000000,mod210,6,entropy,1.6298351391397004,bits/decade,decades=476191 free_bits=2 violations=0
+histogram,100000000,100000000,mod210,7,nibble_0x0,197051,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,7,nibble_0x1,68321,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,7,nibble_0x2,68322,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,7,nibble_0x3,22473,decades,paper_order=0xC
+histogram,100000000,100000000,mod210,7,nibble_0x8,68486,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,7,nibble_0x9,22264,decades,paper_order=0x9
+histogram,100000000,100000000,mod210,7,nibble_0xA,22407,decades,paper_order=0x5
+histogram,100000000,100000000,mod210,7,nibble_0xB,6867,decades,paper_order=0xD
+entropy,100000000,100000000,mod210,7,entropy,2.443084935258014,bits/decade,decades=476191 free_bits=3 violations=0
+histogram,100000000,100000000,mod210,8,nibble_0x0,265465,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,8,nibble_0x2,90709,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,8,nibble_0x8,90600,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,8,nibble_0xA,29417,decades,paper_order=0x5
+entropy,100000000,100000000,mod210,8,entropy,1.6292692956322896,bits/decade,decades=476191 free_bits=2 violations=0
+histogram,100000000,100000000,mod210,9,nibble_0x0,356166,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,9,nibble_0x4,120025,decades,paper_order=0x2
+entropy,100000000,100000000,mod210,9,entropy,0.81451464708381294,bits/decade,decades=476191 free_bits=1 violations=0
+histogram,100000000,100000000,mod210,10,nibble_0x0,146183,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,10,nibble_0x1,51206,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,10,nibble_0x2,51304,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,10,nibble_0x3,17078,decades,paper_order=0xC
+histogram,100000000,100000000,mod210,10,nibble_0x4,50953,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,10,nibble_0x5,17126,decades,paper_order=0xA
+histogram,100000000,100000000,mod210,10,nibble_0x6,17093,decades,paper_order=0x6
+histogram,100000000,100000000,mod210,10,nibble_0x7,5342,decades,paper_order=0xE
+histogram,100000000,100000000,mod210,10,nibble_0x8,51142,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,10,nibble_0x9,17023,decades,paper_order=0x9
+histogram,100000000,100000000,mod210,10,nibble_0xA,17015,decades,paper_order=0x5
+histogram,100000000,100000000,mod210,10,nibble_0xB,5284,decades,paper_order=0xD
+histogram,100000000,100000000,mod210,10,nibble_0xC,17184,decades,paper_order=0x3
+histogram,100000000,100000000,mod210,10,nibble_0xD,5371,decades,paper_order=0xB
+histogram,100000000,100000000,mod210,10,nibble_0xE,5247,decades,paper_order=0x7
+histogram,100000000,100000000,mod210,10,nibble_0xF,1640,decades,paper_order=0xF
+entropy,100000000,100000000,mod210,10,entropy,3.2570744346366052,bits/decade,decades=476191 free_bits=4 violations=0
+histogram,100000000,100000000,mod210,11,nibble_0x0,356078,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,11,nibble_0x2,120112,decades,paper_order=0x4
+entropy,100000000,100000000,mod210,11,entropy,0.81480204508689147,bits/decade,decades=476190 free_bits=1 violations=0
+histogram,100000000,100000000,mod210,12,nibble_0x0,265593,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,12,nibble_0x1,90575,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,12,nibble_0x4,90729,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,12,nibble_0x5,29293,decades,paper_order=0xA
+entropy,100000000,100000000,mod210,12,entropy,1.6284272272731943,bits/decade,decades=476190 free_bits=2 violations=0
+histogram,100000000,100000000,mod210,13,nibble_0x0,197040,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,13,nibble_0x1,68309,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,13,nibble_0x4,68246,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,13,nibble_0x5,22490,decades,paper_order=0xA
+histogram,100000000,100000000,mod210,13,nibble_0x8,68386,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,13,nibble_0x9,22456,decades,paper_order=0x9
+histogram,100000000,100000000,mod210,13,nibble_0xC,22459,decades,paper_order=0x3
+histogram,100000000,100000000,mod210,13,nibble_0xD,6804,decades,paper_order=0xB
+entropy,100000000,100000000,mod210,13,entropy,2.4435628907847096,bits/decade,decades=476190 free_bits=3 violations=0
+histogram,100000000,100000000,mod210,14,nibble_0x0,265541,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,14,nibble_0x2,90633,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,14,nibble_0x8,90639,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,14,nibble_0xA,29377,decades,paper_order=0x5
+entropy,100000000,100000000,mod210,14,entropy,1.6288838788207571,bits/decade,decades=476190 free_bits=2 violations=0
+histogram,100000000,100000000,mod210,15,nibble_0x0,265278,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,15,nibble_0x1,90733,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,15,nibble_0x4,91019,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,15,nibble_0x5,29160,decades,paper_order=0xA
+entropy,100000000,100000000,mod210,15,entropy,1.6289942464630058,bits/decade,decades=476190 free_bits=2 violations=0
+histogram,100000000,100000000,mod210,16,nibble_0x0,197161,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,16,nibble_0x2,68342,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,16,nibble_0x4,68252,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,16,nibble_0x6,22419,decades,paper_order=0x6
+histogram,100000000,100000000,mod210,16,nibble_0x8,67988,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,16,nibble_0xA,22521,decades,paper_order=0x5
+histogram,100000000,100000000,mod210,16,nibble_0xC,22670,decades,paper_order=0x3
+histogram,100000000,100000000,mod210,16,nibble_0xE,6837,decades,paper_order=0x7
+entropy,100000000,100000000,mod210,16,entropy,2.4440901875072685,bits/decade,decades=476190 free_bits=3 violations=0
+histogram,100000000,100000000,mod210,17,nibble_0x0,265231,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,17,nibble_0x2,90741,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,17,nibble_0x8,90788,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,17,nibble_0xA,29430,decades,paper_order=0x5
+entropy,100000000,100000000,mod210,17,entropy,1.6300730805198549,bits/decade,decades=476190 free_bits=2 violations=0
+histogram,100000000,100000000,mod210,18,nibble_0x0,265501,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,18,nibble_0x1,90767,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,18,nibble_0x4,90526,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,18,nibble_0x5,29396,decades,paper_order=0xA
+entropy,100000000,100000000,mod210,18,entropy,1.6290784813265264,bits/decade,decades=476190 free_bits=2 violations=0
+histogram,100000000,100000000,mod210,19,nibble_0x0,146123,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,19,nibble_0x1,51315,decades,paper_order=0x8
+histogram,100000000,100000000,mod210,19,nibble_0x2,51059,decades,paper_order=0x4
+histogram,100000000,100000000,mod210,19,nibble_0x3,16976,decades,paper_order=0xC
+histogram,100000000,100000000,mod210,19,nibble_0x4,51107,decades,paper_order=0x2
+histogram,100000000,100000000,mod210,19,nibble_0x5,17072,decades,paper_order=0xA
+histogram,100000000,100000000,mod210,19,nibble_0x6,17049,decades,paper_order=0x6
+histogram,100000000,100000000,mod210,19,nibble_0x7,5410,decades,paper_order=0xE
+histogram,100000000,100000000,mod210,19,nibble_0x8,51177,decades,paper_order=0x1
+histogram,100000000,100000000,mod210,19,nibble_0x9,17145,decades,paper_order=0x9
+histogram,100000000,100000000,mod210,19,nibble_0xA,16960,decades,paper_order=0x5
+histogram,100000000,100000000,mod210,19,nibble_0xB,5422,decades,paper_order=0xD
+histogram,100000000,100000000,mod210,19,nibble_0xC,17089,decades,paper_order=0x3
+histogram,100000000,100000000,mod210,19,nibble_0xD,5246,decades,paper_order=0xB
+histogram,100000000,100000000,mod210,19,nibble_0xE,5487,decades,paper_order=0x7
+histogram,100000000,100000000,mod210,19,nibble_0xF,1553,decades,paper_order=0xF
+entropy,100000000,100000000,mod210,19,entropy,3.2577829794869761,bits/decade,decades=476190 free_bits=4 violations=0
+histogram,100000000,100000000,mod210,20,nibble_0x0,356246,decades,paper_order=0x0
+histogram,100000000,100000000,mod210,20,nibble_0x8,119944,decades,paper_order=0x1
+entropy,100000000,100000000,mod210,20,entropy,0.81424844392985929,bits/decade,decades=476190 free_bits=1 violations=0
+entropy,100000000,100000000,mod210,all,entropy_weighted_mean,1.8616403630483747,bits/decade,
+entropy,100000000,100000000,mod210,all,violations,0,primes,must be 0
+entropy,100000000,100000000,mod210,all,theoretical_bits_raw,4,bits/decade,4-bit nibble
+entropy,100000000,100000000,mod210,all,theoretical_bits_fixed,2.2857142857142856,bits/decade,48/21 (only bits allowed by mod 210)
+verify,100000000,100000000,mod30,all,TP,5761451,count,
+verify,100000000,100000000,mod30,all,FP,20905213,count,
+verify,100000000,100000000,mod30,all,TN,13333332,count,
+verify,100000000,100000000,mod30,all,FN,0,count,must be 0
+verify,100000000,100000000,mod30,all,time_vector_bool,88.963487999999998,ms,"median of 30 runs; ci95_median=[88.8368, 89.1916] mean=92.4789 sd=14 batch=1"
+verify,100000000,100000000,mod30,all,speedup_vector_bool,1,x,relative to vector_bool (median)
+verify,100000000,100000000,mod30,all,time_nibble_u8,16.169144500000002,ms,"median of 30 runs; ci95_median=[16.154, 16.2335] mean=16.2727 sd=0.669 batch=1"
+verify,100000000,100000000,mod30,all,speedup_nibble_u8,5.5020528760813532,x,relative to vector_bool (median)
+verify,100000000,100000000,mod30,all,time_word_u64,1.2548005,ms,"median of 30 runs; ci95_median=[1.23962, 1.27614] mean=1.25988 sd=0.0289 batch=1"
+verify,100000000,100000000,mod30,all,speedup_word_u64,70.898511755454351,x,relative to vector_bool (median)
+verify,100000000,100000000,mod210,all,TP,5761451,count,
+verify,100000000,100000000,mod210,all,FP,17095690,count,
+verify,100000000,100000000,mod210,all,TN,17142855,count,
+verify,100000000,100000000,mod210,all,FN,0,count,must be 0
+verify,100000000,100000000,mod210,all,time_vector_bool,99.973598999999993,ms,"median of 30 runs; ci95_median=[99.5025, 100.136] mean=101.934 sd=9.91 batch=1"
+verify,100000000,100000000,mod210,all,speedup_vector_bool,1,x,relative to vector_bool (median)
+verify,100000000,100000000,mod210,all,time_nibble_u8,18.639658499999999,ms,"median of 30 runs; ci95_median=[18.3029, 18.7482] mean=18.7522 sd=0.914 batch=1"
+verify,100000000,100000000,mod210,all,speedup_nibble_u8,5.3634887677797316,x,relative to vector_bool (median)
+verify,100000000,100000000,mod210,all,time_word_u64,1.2757475,ms,"median of 30 runs; ci95_median=[1.24965, 1.30232] mean=1.34163 sd=0.297 batch=1"
+verify,100000000,100000000,mod210,all,speedup_word_u64,78.364722642999496,x,relative to vector_bool (median)
+pi,100000000,100000000,packed_nibble,all,checks,3000009,count,"known pi(10^k), all x <= 2e6, 1e6 random x vs vector<bool>"
+pi,100000000,100000000,packed_nibble,all,max_abs_error,0,count,must be 0
+pi,100000000,100000000,packed_nibble,all,latency_mean,10.830167033333336,ns/query,1e6 random queries x 30 runs
+pi,100000000,100000000,packed_nibble,all,latency_median,10.6481905,ns/query,
