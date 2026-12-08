@@ -163,7 +163,7 @@ int main(int argc, char** argv) {
                 if (mpz_cmp_ui(n.v, 2) < 0) w = FilterVerdict::Composite;
                 else if (mpz_even_p(n.v)) w = mpz_cmp_ui(n.v, 2) == 0 ? FilterVerdict::Prime : FilterVerdict::Composite;
                 else
-                    for (std::uint64_t p : odd_primes_1e6()) {
+                    for (std::uint64_t p : odd_primes_table()) {
                         if (p > 1000) break;
                         if (mpz_divisible_ui_p(n.v, p)) {
                             w = mpz_cmp_ui(n.v, p) == 0 ? FilterVerdict::Prime : FilterVerdict::Composite;

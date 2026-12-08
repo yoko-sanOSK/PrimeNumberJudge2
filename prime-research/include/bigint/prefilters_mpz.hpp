@@ -45,11 +45,16 @@ enum class FilterVerdict : std::uint8_t { Composite, Pass, Prime };
 // 小さい素数の表
 // ===========================================================================
 
-// 2 を含まない奇素数（3, 5, 7, …）。上限 1e6（L1 の上界と試し割りに使う）
-inline const std::vector<std::uint64_t>& odd_primes_1e6() {
-    static const std::vector<std::uint64_t> p = small_odd_primes(1000000);
+// 2 を含まない奇素数（3, 5, 7, …）。上限 kOddPrimesLimit（L1 の上界と試し割りに使う）
+//   2048bit では E/D が 10^6 を超えるため（Apple M2 で 1.4〜1.9×10^6）、上限を 4×10^6 にしている。
+//   表は 283,145 個（最後の素数 3,999,971）、約 2.3 MB。最初に使うときに 1 回だけ篩で作る
+inline constexpr std::uint64_t kOddPrimesLimit = 4000000;
+inline const std::vector<std::uint64_t>& odd_primes_table() {
+    static const std::vector<std::uint64_t> p = small_odd_primes(kOddPrimesLimit);
     return p;
 }
+// 表の最後の素数（L1 の上界 B の上限）
+inline std::uint64_t max_table_prime() { return odd_primes_table().back(); }
 
 // n が小さい素数 p と等しいか（n は 2 limb 以上なら必ず違う）
 inline bool mpz_equals_u64(mpz_srcptr n, std::uint64_t p) { return mpz_cmp_ui(n, p) == 0; }
@@ -61,7 +66,7 @@ inline bool mpz_equals_u64(mpz_srcptr n, std::uint64_t p) { return mpz_cmp_ui(n,
 inline FilterVerdict filter_naive_trial_div(mpz_srcptr n, std::uint64_t B) {
     if (mpz_cmp_ui(n, 2) < 0) return FilterVerdict::Composite;
     if (mpz_even_p(n)) return mpz_equals_u64(n, 2) ? FilterVerdict::Prime : FilterVerdict::Composite;
-    for (std::uint64_t p : odd_primes_1e6()) {
+    for (std::uint64_t p : odd_primes_table()) {
         if (p > B) break;
         if (mpz_fdiv_ui(n, p) == 0) return mpz_equals_u64(n, p) ? FilterVerdict::Prime : FilterVerdict::Composite;
     }
@@ -227,7 +232,7 @@ struct GeneratorStats {
 class IncrementalSieveOpenSSL {
 public:
     explicit IncrementalSieveOpenSSL(std::uint64_t B) {
-        for (std::uint64_t p : odd_primes_1e6()) {
+        for (std::uint64_t p : odd_primes_table()) {
             if (p > B) break;
             primes_.push_back(p);
         }
@@ -310,7 +315,7 @@ class HybridL0L1Generator {
 public:
     HybridL0L1Generator(std::uint64_t B, bool mod210) : mod210_(mod210) {
         std::vector<std::uint64_t> l1;
-        for (std::uint64_t p : odd_primes_1e6()) {
+        for (std::uint64_t p : odd_primes_table()) {
             if (p > B) break;
             if (p >= 11) l1.push_back(p);
         }

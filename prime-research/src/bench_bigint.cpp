@@ -16,7 +16,9 @@
 //   3-B  bigint_cutoff_sweep.csv
 //        k ∈ {128, …, 2048} で L1 の上界 B を掃引する。B = 5 は法 30 のニブル走査のみ、B = 7 は法 210 のみ、
 //        B ≥ 11 は法 210 + L1（11 ≤ p ≤ B）。L2 は ebpsw_crosslayer。仕様の 12 点（grid = spec）に、
-//        理論値 B*（grid = B_star）と、B* が 10000 を超える場合の確認点（grid = extended）を加える。
+//        理論値 B*（grid = B_star）と、B* が 10000 を超える場合の確認点（grid = extended：3×10^4, 10^5, 3×10^5,
+//        999,983。B* が 3×10^5 を超える場合はさらに 1,999,993 と素数表の上限 3,999,971）を加える。
+//        B と B* は素数表の上限 3,999,971 で頭打ちにする（clamp_bound）。
 //        E（底 2 の MR 1 回）と D（単精度の剰余チェック 1 回）はその場で測る。
 //        T_model = L2 呼び出し回数 · E + L1 のチェック回数 · D（L0 と最後の素数のリュカ検定を除く簡単なモデル）
 //        さらに B ≥ 11 の行で T = c + E·L2 + D·(L1 チェック) を相対誤差の重み付き最小二乗（重み 1/T²）で当てはめ、
@@ -224,7 +226,7 @@ std::vector<RunStats> measure_interleaved(std::vector<std::unique_ptr<SearchRunn
 // 上界 B 以下の最大の素数（B < 3 なら 2）
 std::uint64_t largest_prime_le(std::uint64_t B) {
     std::uint64_t q = 2;
-    for (std::uint64_t p : odd_primes_1e6()) {
+    for (std::uint64_t p : odd_primes_table()) {
         if (p > B) break;
         q = p;
     }
@@ -337,7 +339,7 @@ struct Ctx {
 
 std::size_t count_l1_primes(std::uint64_t B) {
     std::size_t c = 0;
-    for (std::uint64_t p : odd_primes_1e6()) {
+    for (std::uint64_t p : odd_primes_table()) {
         if (p > B) break;
         if (p >= 11) ++c;
     }
@@ -521,8 +523,14 @@ void experiment_B(Ctx& ctx, const std::filesystem::path& out) {
         for (auto b : spec) grid.emplace_back(b, "spec");
         grid.emplace_back(Bstar, "B_star");
         if (cal.B_star() > 10000) {
-            const std::vector<std::uint64_t> ext = ctx.quick ? std::vector<std::uint64_t>{100000}
-                                                             : std::vector<std::uint64_t>{30000, 100000, 300000, 999983};
+            std::vector<std::uint64_t> ext = ctx.quick ? std::vector<std::uint64_t>{100000}
+                                                       : std::vector<std::uint64_t>{30000, 100000, 300000, 999983};
+            // E/D が 3×10^5 を超える（2048bit）ときは 10^6 より右も測る。最適点が格子の右端に張り付かないように、
+            // 素数表の上限（4×10^6 未満の最大の素数）まで広げる
+            if (!ctx.quick && cal.B_star() > 300000) {
+                ext.push_back(1999993);
+                ext.push_back(max_table_prime());
+            }
             for (auto b : ext) grid.emplace_back(b, "extended");
         }
         std::stable_sort(grid.begin(), grid.end(), [](auto& a, auto& b) { return a.first < b.first; });
