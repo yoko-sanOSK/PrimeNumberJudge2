@@ -1,0 +1,17 @@
+# ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/test_bigint_correctness
+# started 2026-12-08T10:59:30+09:00
+test_bigint_correctness (quick=0, GMP 6.3.0)
+[PASS] 1. word-folding filters == mpz_gcd_ui (100,000 random samples)
+       34lsub1 mismatches=0, mod210 mismatches=0, folded values not congruent=0
+[PASS] 1b. primorial-53 and naive trial-division filters == direct divisibility
+       pp53 mismatches=0, naive(B=1000) mismatches=0
+[PASS] 2. next prime from random starts: every method and generator returns the same prime as mpz_nextprime
+       3240 searches (128..1024 bit, 12 method/generator pairs each), mismatches=0  (16.5 s)
+[PASS] 3a. all mpz tests == mpz_probab_prime_p(n, 50) on structured samples
+       10583 samples (4289 primes; random, primes, semiprimes, prime squares incl. 1093^2 and 3511^2, 40 Carmichael numbers ~2^130, Mersenne numbers, limb boundaries) x 7 tests, mismatches=0  (15.4 s)
+[PASS] 3b. cross-layer parameter choice == standard (multi-precision)
+       compared 15984 selections, mismatches=0
+[PASS] 4. CollectMetrics=false never writes the metrics; =true records phase times
+       1600 calls on a read-only page: no write; true path recorded mr2/param/lucas times: yes
+
+ALL PASSED (0 failure(s), 38.3 s)

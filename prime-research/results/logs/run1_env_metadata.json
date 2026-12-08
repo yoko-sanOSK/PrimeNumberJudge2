@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "mode": "full",
+  "status": "completed",
+  "started_at": "2026-12-08T09:40:49+09:00",
+  "finished_at": "2026-12-08T10:40:42+09:00",
+  "duration_s": 3272.1,
+  "command": [
+    "~/.venvs/prime-research/bin/python",
+    "scripts/run_all_benchmarks.py",
+    "--mode",
+    "full",
+    "--cooldown",
+    "10"
+  ],
+  "project_root": "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research",
+  "results_dir": "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results",
+  "build_dir": "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build",
+  "cooldown_s": 10.0,
+  "u64_params": {
+    "trials": 3,
+    "nmax": "1e8",
+    "bspan": "1e7",
+    "cprimes": "100000"
+  },
+  "cpu": {
+    "logical_cores": 8,
+    "machine": "arm64",
+    "physical_cores": 8,
+    "model": "Apple M2"
+  },
+  "os": {
+    "system": "Darwin",
+    "release": "27.2.0",
+    "version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:48:16 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8112",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "macos_version": "27.2.1"
+  },
+  "compiler": {
+    "path": "/usr/bin/c++",
+    "version": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "build_type": "Release",
+    "cmake_cache_cxx_flags_release": "-O3 -DNDEBUG",
+    "generator": "Ninja",
+    "reported_by_benchmarks": {
+      "build_type": "Release",
+      "flags": "-O3 -march=native -DNDEBUG",
+      "compiler": "AppleClang 21.0.0.21000401"
+    }
+  },
+  "gmp_version": "6.3.0",
+  "python": "3.14.6",
+  "git": {
+    "commit": "1cfc21f06dbf4e8af167e2f753368c054725cf0e",
+    "branch": "claude/project-thread-dcnthn",
+    "dirty": true
+  },
+  "steps": [
+    {
+      "kind": "test",
+      "name": "test_u64_correctness",
+      "command": [
+        "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/test_u64_correctness"
+      ],
+      "started_at": "2026-12-08T09:40:49+09:00",
+      "loadavg_at_start": [
+        2.73779296875,
+        3.1552734375,
+        4.18359375
+      ],
+      "log": "logs/test_u64_correctness.log",
+      "outputs": [],
+      "finished_at": "2026-12-08T09:40:59+09:00",
+      "duration_s": 10.4,
+      "returncode": 0
+    },
+    {
+      "kind": "test",
+      "name": "test_bigint_correctness",
+      "command": [
+        "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/test_bigint_correctness"
+      ],
+      "started_at": "2026-12-08T09:40:59+09:00",
+      "loadavg_at_start": [
+        2.69775390625,
+        3.1328125,
+        4.1630859375
+      ],
+      "log": "logs/test_bigint_correctness.log",
+      "outputs": [],
+      "finished_at": "2026-12-08T09:41:36+09:00",
+      "duration_s": 37.0,
+      "returncode": 0
+    },
+    {
+      "kind": "test",
+      "name": "test_audit_regression",
+      "command": [
+        "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/test_audit_regression"
+      ],
+      "started_at": "2026-12-08T09:41:36+09:00",
+      "loadavg_at_start": [
+        2.5087890625,
+        3.02197265625,
+        4.07373046875
+      ],
+      "log": "logs/test_audit_regression.log",
+      "outputs": [],
+      "finished_at": "2026-12-08T09:41:45+09:00",
+      "duration_s": 9.0,
+      "returncode": 0
+    },
+    {
+      "kind": "benchmark",
+      "name": "nibble",
+      "command": [
+        "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/bench_nibble_entropy",
+        "--csv=~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/nibble_entropy.csv"
+      ],
+      "started_at": "2026-12-08T09:41:45+09:00",
+      "loadavg_at_start": [
+        2.3876953125,
+        2.98828125,
+        4.0556640625
+      ],
+      "log": "logs/nibble.log",
+      "outputs": [
+        "nibble_entropy.csv"
+      ],
+      "finished_at": "2026-12-08T09:41:53+09:00",
+      "duration_s": 7.4,
+      "returncode": 0
+    },
+    {
+      "kind": "benchmark",
+      "name": "u64",
+      "command": [
+        "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/bench_u64",
+        "--workload",
+        "all",
+        "--trials",
+        "3",
+        "--nmax",
+        "1e8",
+        "--bspan",
+        "1e7",
+        "--cprimes",
+        "100000",
+        "--out",
+        "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/bench_u64.csv"
+      ],
+      "started_at": "2026-12-08T09:42:03+09:00",
+      "loadavg_at_start": [
+        2.650390625,
+        3.01806640625,
+        4.0419921875
+      ],
+      "log": "logs/u64.log",
+      "outputs": [
+        "bench_u64.csv"
+      ],
+      "finished_at": "2026-12-08T10:18:20+09:00",
+      "duration_s": 2176.7,
+      "returncode": 0
+    },
+    {
+      "kind": "benchmark",
+      "name": "bigint",
+      "command": [
+        "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/bench_bigint",
+        "--outdir",
+        "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results"
+      ],
+      "started_at": "2026-12-08T10:18:30+09:00",
+      "loadavg_at_start": [
+        3.06201171875,
+        2.73828125,
+        2.69775390625
+      ],
+      "log": "logs/bigint.log",
+      "outputs": [
+        "bigint_nextprime_comparison.csv",
+        "bigint_cutoff_sweep.csv",
+        "bigint_crosslayer_breakdown.csv"
+      ],
+      "finished_at": "2026-12-08T10:35:26+09:00",
+      "duration_s": 695.6,
+      "returncode": 0
+    },
+    {
+      "kind": "benchmark",
+      "name": "decimal",
+      "command": [
+        "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/bench_decimal_str",
+        "--out",
+        "~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/decimal_screening.csv"
+      ],
+      "started_at": "2026-12-08T10:35:36+09:00",
+      "loadavg_at_start": [
+        1.8876953125,
+        3.1376953125,
+        3.39111328125
+      ],
+      "log": "logs/decimal.log",
+      "outputs": [
+        "decimal_screening.csv"
+      ],
+      "finished_at": "2026-12-08T10:40:42+09:00",
+      "duration_s": 305.9,
+      "returncode": 0
+    }
+  ]
+}

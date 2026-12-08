@@ -1,10 +1,10 @@
 section,N,nmax,scheme,class,item,value,unit,note
-env,0,0,,,build,Release,,-O3 -march=native -DNDEBUG / GNU 13.3.0
-env,0,0,,,timer_resolution,19,ns,
-env,0,0,,,timer_overhead,21,ns,
+env,0,0,,,build,Release,,-O3 -march=native -DNDEBUG / AppleClang 21.0.0.21000401
+env,0,0,,,timer_resolution,41,ns,
+env,0,0,,,timer_overhead,0,ns,
 env,0,0,,,runs,30,,warmup=3
-build,300000,300000,vector_bool,,build_time,0.66643299999999994,ms,
-build,300000,300000,packed_nibble,,build_time,0.093838999999999992,ms,
+build,300000,300000,vector_bool,,build_time,1.129958,ms,
+build,300000,300000,packed_nibble,,build_time,0.095000000000000001,ms,
 build,300000,300000,vector_bool,,bytes,37501,bytes,1 bit per integer
 build,300000,300000,nibble_u8,,bytes,30001,bytes,1 byte per decade
 build,300000,300000,packed_nibble,,bytes,15008,bytes,4 bit per decade
@@ -206,28 +206,28 @@ verify,300000,300000,mod30,all,TP,25993,count,
 verify,300000,300000,mod30,all,FP,54005,count,
 verify,300000,300000,mod30,all,TN,39998,count,
 verify,300000,300000,mod30,all,FN,0,count,must be 0
-verify,300000,300000,mod30,all,time_vector_bool,0.25936662500000002,ms,"median of 30 runs; ci95_median=[0.258257, 0.261578] mean=0.259888 sd=0.0033 batch=4"
+verify,300000,300000,mod30,all,time_vector_bool,0.18173958333333332,ms,"median of 30 runs; ci95_median=[0.176139, 0.189694] mean=0.191134 sd=0.028 batch=6"
 verify,300000,300000,mod30,all,speedup_vector_bool,1,x,relative to vector_bool (median)
-verify,300000,300000,mod30,all,time_nibble_u8,0.046557115384615384,ms,"median of 30 runs; ci95_median=[0.0460696, 0.0468372] mean=0.0466697 sd=0.000883 batch=26"
-verify,300000,300000,mod30,all,speedup_nibble_u8,5.5709341710140983,x,relative to vector_bool (median)
-verify,300000,300000,mod30,all,time_word_u64,0.002843554086538462,ms,"median of 30 runs; ci95_median=[0.00281716, 0.00287687] mean=0.00285454 sd=5.28e-05 batch=416"
-verify,300000,300000,mod30,all,speedup_word_u64,91.212129998812244,x,relative to vector_bool (median)
+verify,300000,300000,mod30,all,time_nibble_u8,0.071673975000000001,ms,"median of 30 runs; ci95_median=[0.0621917, 0.0806792] mean=0.077554 sd=0.0212 batch=20"
+verify,300000,300000,mod30,all,speedup_nibble_u8,2.5356425862153356,x,relative to vector_bool (median)
+verify,300000,300000,mod30,all,time_word_u64,0.0056606146245059292,ms,"median of 30 runs; ci95_median=[0.00429817, 0.00776383] mean=0.00627319 sd=0.00241 batch=506"
+verify,300000,300000,mod30,all,speedup_word_u64,32.105980602626865,x,relative to vector_bool (median)
 verify,300000,300000,mod210,all,TP,25993,count,
 verify,300000,300000,mod210,all,FP,42577,count,
 verify,300000,300000,mod210,all,TN,51426,count,
 verify,300000,300000,mod210,all,FN,0,count,must be 0
-verify,300000,300000,mod210,all,time_vector_bool,0.28760924999999998,ms,"median of 30 runs; ci95_median=[0.284332, 0.288539] mean=0.287877 sd=0.00469 batch=4"
+verify,300000,300000,mod210,all,time_vector_bool,0.22450000000000001,ms,"median of 30 runs; ci95_median=[0.192035, 0.269708] mean=0.268887 sd=0.12 batch=6"
 verify,300000,300000,mod210,all,speedup_vector_bool,1,x,relative to vector_bool (median)
-verify,300000,300000,mod210,all,time_nibble_u8,0.052216749999999999,ms,"median of 30 runs; ci95_median=[0.0519348, 0.0528854] mean=0.0524542 sd=0.000703 batch=22"
-verify,300000,300000,mod210,all,speedup_nibble_u8,5.5079883370757461,x,relative to vector_bool (median)
-verify,300000,300000,mod210,all,time_word_u64,0.0033062996894409938,ms,"median of 30 runs; ci95_median=[0.00330049, 0.00332107] mean=0.00330905 sd=4.43e-05 batch=322"
-verify,300000,300000,mod210,all,speedup_word_u64,86.988257875869365,x,relative to vector_bool (median)
+verify,300000,300000,mod210,all,time_nibble_u8,0.072549975000000003,ms,"median of 30 runs; ci95_median=[0.0644104, 0.0762625] mean=0.0738687 sd=0.0135 batch=20"
+verify,300000,300000,mod210,all,speedup_nibble_u8,3.0944187093103754,x,relative to vector_bool (median)
+verify,300000,300000,mod210,all,time_word_u64,0.0037318479532163743,ms,"median of 30 runs; ci95_median=[0.00365241, 0.00400719] mean=0.00395063 sd=0.000643 batch=342"
+verify,300000,300000,mod210,all,speedup_word_u64,60.157863561003282,x,relative to vector_bool (median)
 pi,300000,300000,packed_nibble,all,checks,1300006,count,"known pi(10^k), all x <= 2e6, 1e6 random x vs vector<bool>"
 pi,300000,300000,packed_nibble,all,max_abs_error,0,count,must be 0
-pi,300000,300000,packed_nibble,all,latency_mean,2.7773982333333334,ns/query,1e6 random queries x 30 runs
-pi,300000,300000,packed_nibble,all,latency_median,2.7839800000000001,ns/query,
-build,100000000,100000000,vector_bool,,build_time,423.65893199999999,ms,
-build,100000000,100000000,packed_nibble,,build_time,47.000676999999996,ms,
+pi,300000,300000,packed_nibble,all,latency_mean,1.529036033333333,ns/query,1e6 random queries x 30 runs
+pi,300000,300000,packed_nibble,all,latency_median,1.4461875,ns/query,
+build,100000000,100000000,vector_bool,,build_time,389.24729199999996,ms,
+build,100000000,100000000,packed_nibble,,build_time,42.454000000000001,ms,
 build,100000000,100000000,vector_bool,,bytes,12500001,bytes,1 bit per integer
 build,100000000,100000000,nibble_u8,,bytes,10000001,bytes,1 byte per decade
 build,100000000,100000000,packed_nibble,,bytes,5000008,bytes,4 bit per decade
@@ -420,23 +420,23 @@ verify,100000000,100000000,mod30,all,TP,5761451,count,
 verify,100000000,100000000,mod30,all,FP,20905213,count,
 verify,100000000,100000000,mod30,all,TN,13333332,count,
 verify,100000000,100000000,mod30,all,FN,0,count,must be 0
-verify,100000000,100000000,mod30,all,time_vector_bool,88.963487999999998,ms,"median of 30 runs; ci95_median=[88.8368, 89.1916] mean=92.4789 sd=14 batch=1"
+verify,100000000,100000000,mod30,all,time_vector_bool,59.457813000000002,ms,"median of 30 runs; ci95_median=[55.4867, 66.1888] mean=61.023 sd=6.04 batch=1"
 verify,100000000,100000000,mod30,all,speedup_vector_bool,1,x,relative to vector_bool (median)
-verify,100000000,100000000,mod30,all,time_nibble_u8,16.169144500000002,ms,"median of 30 runs; ci95_median=[16.154, 16.2335] mean=16.2727 sd=0.669 batch=1"
-verify,100000000,100000000,mod30,all,speedup_nibble_u8,5.5020528760813532,x,relative to vector_bool (median)
-verify,100000000,100000000,mod30,all,time_word_u64,1.2548005,ms,"median of 30 runs; ci95_median=[1.23962, 1.27614] mean=1.25988 sd=0.0289 batch=1"
-verify,100000000,100000000,mod30,all,speedup_word_u64,70.898511755454351,x,relative to vector_bool (median)
+verify,100000000,100000000,mod30,all,time_nibble_u8,18.397562499999999,ms,"median of 30 runs; ci95_median=[17.9206, 18.6649] mean=18.6174 sd=1.06 batch=1"
+verify,100000000,100000000,mod30,all,speedup_nibble_u8,3.2318310102221424,x,relative to vector_bool (median)
+verify,100000000,100000000,mod30,all,time_word_u64,0.98727050000000005,ms,"median of 30 runs; ci95_median=[0.982292, 1.00008] mean=0.999225 sd=0.0305 batch=1"
+verify,100000000,100000000,mod30,all,speedup_word_u64,60.224440009095787,x,relative to vector_bool (median)
 verify,100000000,100000000,mod210,all,TP,5761451,count,
 verify,100000000,100000000,mod210,all,FP,17095690,count,
 verify,100000000,100000000,mod210,all,TN,17142855,count,
 verify,100000000,100000000,mod210,all,FN,0,count,must be 0
-verify,100000000,100000000,mod210,all,time_vector_bool,99.973598999999993,ms,"median of 30 runs; ci95_median=[99.5025, 100.136] mean=101.934 sd=9.91 batch=1"
+verify,100000000,100000000,mod210,all,time_vector_bool,62.222541499999998,ms,"median of 30 runs; ci95_median=[60.0555, 64.7588] mean=63.5319 sd=5.86 batch=1"
 verify,100000000,100000000,mod210,all,speedup_vector_bool,1,x,relative to vector_bool (median)
-verify,100000000,100000000,mod210,all,time_nibble_u8,18.639658499999999,ms,"median of 30 runs; ci95_median=[18.3029, 18.7482] mean=18.7522 sd=0.914 batch=1"
-verify,100000000,100000000,mod210,all,speedup_nibble_u8,5.3634887677797316,x,relative to vector_bool (median)
-verify,100000000,100000000,mod210,all,time_word_u64,1.2757475,ms,"median of 30 runs; ci95_median=[1.24965, 1.30232] mean=1.34163 sd=0.297 batch=1"
-verify,100000000,100000000,mod210,all,speedup_word_u64,78.364722642999496,x,relative to vector_bool (median)
+verify,100000000,100000000,mod210,all,time_nibble_u8,19.662666999999999,ms,"median of 30 runs; ci95_median=[19.5563, 21.0264] mean=20.474 sd=1.45 batch=1"
+verify,100000000,100000000,mod210,all,speedup_nibble_u8,3.1645016161846202,x,relative to vector_bool (median)
+verify,100000000,100000000,mod210,all,time_word_u64,1.18225,ms,"median of 30 runs; ci95_median=[1.17817, 1.19571] mean=1.19756 sd=0.0408 batch=1"
+verify,100000000,100000000,mod210,all,speedup_word_u64,52.630612391626137,x,relative to vector_bool (median)
 pi,100000000,100000000,packed_nibble,all,checks,3000009,count,"known pi(10^k), all x <= 2e6, 1e6 random x vs vector<bool>"
 pi,100000000,100000000,packed_nibble,all,max_abs_error,0,count,must be 0
-pi,100000000,100000000,packed_nibble,all,latency_mean,10.830167033333336,ns/query,1e6 random queries x 30 runs
-pi,100000000,100000000,packed_nibble,all,latency_median,10.6481905,ns/query,
+pi,100000000,100000000,packed_nibble,all,latency_mean,1.9846888999999996,ns/query,1e6 random queries x 30 runs
+pi,100000000,100000000,packed_nibble,all,latency_median,1.9569164999999999,ns/query,

@@ -1,0 +1,231 @@
+# ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/bench_bigint --outdir ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results
+# started 2026-12-08T10:18:30+09:00
+bench_bigint: quick=0 part=all seed=20261130 outdir=~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results GMP 6.3.0
+build: Release [-O3 -march=native -DNDEBUG] AppleClang 21.0.0.21000401
+
+=== 3-A next-prime comparison -> ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/bigint_nextprime_comparison.csv
+  k=65   starts=200 trials=5  E=1583 ns D=0.70 ns B*=2272 (L1 bound 2272, openssl 311)
+    gmp_nextprime_ref                                         3.198 ms  x0.829   vs openssl  L2/search      n/a 
+    proposal_mod30_only+ebpsw                                 6.034 ms  x1.564   vs openssl  L2/search     12.7 
+    proposal_mod210_only+ebpsw                                5.563 ms  x1.442   vs openssl  L2/search     10.9 
+    gmp_pp53+ebpsw                                            4.376 ms  x1.134   vs openssl  L2/search      6.4 
+    word_fold_34lsub1+ebpsw                                   5.284 ms  x1.369   vs openssl  L2/search      9.3 
+    openssl_sieve_adaptive+ebpsw                              3.859 ms  x1.000   vs openssl  L2/search      4.6 
+    hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer             3.745 ms  x0.971   vs openssl  L2/search      3.4 
+    hybrid_L0_mod210_L1_adaptive+khashin_crosslayer           6.860 ms  x1.778   vs openssl  L2/search      3.4 
+    mod210_fold105+ebpsw                                      5.589 ms  x1.448   vs openssl  L2/search     10.9 
+    openssl_sieve_Bstar+ebpsw                                 3.745 ms  x0.970   vs openssl  L2/search      3.4 
+    hybrid_L0_mod210_L1_openssl_bound+ebpsw_crosslayer        3.846 ms  x0.997   vs openssl  L2/search      4.6 
+    hybrid_L0_mod210_L1_adaptive+mr2_khashin_crosslayer       3.242 ms  x0.840   vs openssl  L2/search      3.4 
+    (0.4 s)
+  k=128  starts=200 trials=5  E=2917 ns D=0.59 ns B*=4964 (L1 bound 4963, openssl 311)
+    gmp_nextprime_ref                                         8.647 ms  x0.864   vs openssl  L2/search      n/a 
+    proposal_mod30_only+ebpsw                                19.387 ms  x1.938   vs openssl  L2/search     25.4 
+    proposal_mod210_only+ebpsw                               17.358 ms  x1.735   vs openssl  L2/search     21.8 
+    gmp_pp53+ebpsw                                           12.414 ms  x1.241   vs openssl  L2/search     13.1 
+    word_fold_34lsub1+ebpsw                                  15.773 ms  x1.576   vs openssl  L2/search     18.7 
+    openssl_sieve_adaptive+ebpsw                             10.005 ms  x1.000   vs openssl  L2/search      9.1 
+    hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer             9.050 ms  x0.904   vs openssl  L2/search      6.1 
+    hybrid_L0_mod210_L1_adaptive+khashin_crosslayer          20.941 ms  x2.093   vs openssl  L2/search      6.1 
+    mod210_fold105+ebpsw                                     17.401 ms  x1.739   vs openssl  L2/search     21.8 
+    openssl_sieve_Bstar+ebpsw                                 9.088 ms  x0.908   vs openssl  L2/search      6.1 
+    hybrid_L0_mod210_L1_openssl_bound+ebpsw_crosslayer        9.996 ms  x0.999   vs openssl  L2/search      9.1 
+    hybrid_L0_mod210_L1_adaptive+mr2_khashin_crosslayer       7.942 ms  x0.794   vs openssl  L2/search      6.1 
+    (1.0 s)
+  k=256  starts=200 trials=5  E=9084 ns D=0.60 ns B*=15222 (L1 bound 15221, openssl 311)
+    gmp_nextprime_ref                                        33.976 ms  x0.766   vs openssl  L2/search      n/a 
+    proposal_mod30_only+ebpsw                                94.259 ms  x2.124   vs openssl  L2/search     43.9 
+    proposal_mod210_only+ebpsw                               83.064 ms  x1.872   vs openssl  L2/search     37.6 
+    gmp_pp53+ebpsw                                           56.340 ms  x1.270   vs openssl  L2/search     22.7 
+    word_fold_34lsub1+ebpsw                                  73.601 ms  x1.659   vs openssl  L2/search     32.2 
+    openssl_sieve_adaptive+ebpsw                             44.377 ms  x1.000   vs openssl  L2/search     16.2 
+    hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer            36.123 ms  x0.814   vs openssl  L2/search      9.8 
+    hybrid_L0_mod210_L1_adaptive+khashin_crosslayer         109.757 ms  x2.473   vs openssl  L2/search      9.8 
+    mod210_fold105+ebpsw                                     83.107 ms  x1.873   vs openssl  L2/search     37.6 
+    openssl_sieve_Bstar+ebpsw                                36.160 ms  x0.815   vs openssl  L2/search      9.8 
+    hybrid_L0_mod210_L1_openssl_bound+ebpsw_crosslayer       44.333 ms  x0.999   vs openssl  L2/search     16.2 
+    hybrid_L0_mod210_L1_adaptive+mr2_khashin_crosslayer      32.421 ms  x0.731   vs openssl  L2/search      9.8 
+    (3.9 s)
+  k=512  starts=200 trials=3  E=35292 ns D=0.59 ns B*=60044 (L1 bound 60043, openssl 311)
+    gmp_nextprime_ref                                       207.009 ms  x0.670   vs openssl  L2/search      n/a 
+    proposal_mod30_only+ebpsw                               742.172 ms  x2.402   vs openssl  L2/search     97.2 
+    proposal_mod210_only+ebpsw                              646.351 ms  x2.092   vs openssl  L2/search     83.4 
+    gmp_pp53+ebpsw                                          409.050 ms  x1.324   vs openssl  L2/search     50.1 
+    word_fold_34lsub1+ebpsw                                 562.833 ms  x1.822   vs openssl  L2/search     71.2 
+    openssl_sieve_adaptive+ebpsw                            308.982 ms  x1.000   vs openssl  L2/search     35.9 
+    hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer           208.741 ms  x0.676   vs openssl  L2/search     19.0 
+    hybrid_L0_mod210_L1_adaptive+khashin_crosslayer         766.219 ms  x2.480   vs openssl  L2/search     19.0 
+    mod210_fold105+ebpsw                                    644.941 ms  x2.087   vs openssl  L2/search     83.4 
+    openssl_sieve_Bstar+ebpsw                               209.926 ms  x0.679   vs openssl  L2/search     19.0 
+    hybrid_L0_mod210_L1_openssl_bound+ebpsw_crosslayer      309.708 ms  x1.002   vs openssl  L2/search     35.9 
+    hybrid_L0_mod210_L1_adaptive+mr2_khashin_crosslayer     195.435 ms  x0.633   vs openssl  L2/search     19.0 
+    (16.6 s)
+  k=1024 starts=200 trials=2  E=402750 ns D=0.59 ns B*=686081 (L1 bound 686081, openssl 719)
+    gmp_nextprime_ref                                      1740.461 ms  x0.616   vs openssl  L2/search      n/a 
+    proposal_mod30_only+ebpsw                              8375.657 ms  x2.966   vs openssl  L2/search    203.3 
+    proposal_mod210_only+ebpsw                             7190.141 ms  x2.547   vs openssl  L2/search    174.3 
+    gmp_pp53+ebpsw                                         4385.119 ms  x1.553   vs openssl  L2/search    103.8 
+    word_fold_34lsub1+ebpsw                                6180.472 ms  x2.189   vs openssl  L2/search    148.4 
+    openssl_sieve_adaptive+ebpsw                           2823.527 ms  x1.000   vs openssl  L2/search     64.3 
+    hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer          1845.260 ms  x0.654   vs openssl  L2/search     31.7 
+    hybrid_L0_mod210_L1_adaptive+khashin_crosslayer        6128.856 ms  x2.171   vs openssl  L2/search     31.7 
+    mod210_fold105+ebpsw                                   7192.696 ms  x2.547   vs openssl  L2/search    174.3 
+    openssl_sieve_Bstar+ebpsw                              1843.580 ms  x0.653   vs openssl  L2/search     31.7 
+    hybrid_L0_mod210_L1_openssl_bound+ebpsw_crosslayer     2802.298 ms  x0.992   vs openssl  L2/search     64.3 
+    hybrid_L0_mod210_L1_adaptive+mr2_khashin_crosslayer    1769.867 ms  x0.627   vs openssl  L2/search     31.7 
+    (108.2 s)
+  k=2048 starts=50  trials=1  E=1475542 ns D=0.59 ns B*=2510372 (L1 bound 999983, openssl 2657)
+    gmp_nextprime_ref                                      4951.986 ms  x0.640   vs openssl  L2/search      n/a 
+    proposal_mod30_only+ebpsw                            135981.135 ms  x17.561  vs openssl  L2/search    344.6 
+    proposal_mod210_only+ebpsw                            20561.429 ms  x2.655   vs openssl  L2/search    295.5 
+    gmp_pp53+ebpsw                                        66511.810 ms  x8.590   vs openssl  L2/search    175.9 
+    word_fold_34lsub1+ebpsw                              107364.480 ms  x13.866  vs openssl  L2/search    251.8 
+    openssl_sieve_adaptive+ebpsw                           7743.253 ms  x1.000   vs openssl  L2/search     92.9 
+    hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer         18509.684 ms  x2.390   vs openssl  L2/search     52.8 
+    hybrid_L0_mod210_L1_adaptive+khashin_crosslayer       20077.867 ms  x2.593   vs openssl  L2/search     52.8 
+    mod210_fold105+ebpsw                                  84602.422 ms  x10.926  vs openssl  L2/search    295.5 
+    openssl_sieve_Bstar+ebpsw                              5001.171 ms  x0.646   vs openssl  L2/search     52.8 
+    hybrid_L0_mod210_L1_openssl_bound+ebpsw_crosslayer     6914.678 ms  x0.893   vs openssl  L2/search     92.9 
+    hybrid_L0_mod210_L1_adaptive+mr2_khashin_crosslayer    4117.564 ms  x0.532   vs openssl  L2/search     52.8 
+    (491.0 s)
+
+=== 3-B cutoff sweep -> ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/bigint_cutoff_sweep.csv
+  k=128  starts=200 trials=5  E=2917 ns D=0.59 ns  B*=E/D=4964  B_opt(measured)=2657  B_opt(model)=4963
+         fit: E=2955 ns D_eff=1.04 ns  B*_fit=2848  R^2=1.0000
+    B=5       spec     T/search=     88.772 us (x2.040)  L2/search=  22.67  model=     66.128 us
+    B=7       spec     T/search=     79.486 us (x1.827)  L2/search=  19.51  model=     56.911 us
+    B=13      spec     T/search=     70.715 us (x1.625)  L2/search=  16.47  model=     48.065 us
+    B=31      spec     T/search=     61.476 us (x1.413)  L2/search=  13.30  model=     38.862 us
+    B=53      spec     T/search=     57.414 us (x1.320)  L2/search=  11.89  model=     34.786 us
+    B=149     spec     T/search=     50.974 us (x1.172)  L2/search=   9.64  model=     28.356 us
+    B=311     spec     T/search=     47.600 us (x1.094)  L2/search=   8.40  model=     24.891 us
+    B=719     spec     T/search=     45.261 us (x1.040)  L2/search=   7.45  model=     22.386 us
+    B=1619    spec     T/search=     43.821 us (x1.007)  L2/search=   6.67  model=     20.650 us
+    B=2657    spec     T/search=     43.508 us (x1.000)  L2/search=   6.27  model=     19.969 us
+    B=4963    B_star   T/search=     43.911 us (x1.009)  L2/search=   5.80  model=     19.598 us
+    B=5000    spec     T/search=     43.859 us (x1.008)  L2/search=   5.80  model=     19.604 us
+    B=10000   spec     T/search=     45.940 us (x1.056)  L2/search=   5.37  model=     20.162 us
+    (0.8 s)
+  k=256  starts=200 trials=5  E=9084 ns D=0.60 ns  B*=E/D=15222  B_opt(measured)=10000  B_opt(model)=15221
+         fit: E=9424 ns D_eff=1.09 ns  B*_fit=8659  R^2=0.9995
+    B=5       spec     T/search=    544.782 us (x2.782)  L2/search=  52.03  model=    472.641 us
+    B=7       spec     T/search=    478.472 us (x2.444)  L2/search=  44.70  model=    406.055 us
+    B=13      spec     T/search=    414.853 us (x2.119)  L2/search=  37.67  model=    342.291 us
+    B=31      spec     T/search=    345.123 us (x1.763)  L2/search=  29.97  model=    272.400 us
+    B=53      spec     T/search=    315.091 us (x1.609)  L2/search=  26.68  model=    242.553 us
+    B=149     spec     T/search=    270.089 us (x1.379)  L2/search=  21.65  model=    197.175 us
+    B=311     spec     T/search=    246.703 us (x1.260)  L2/search=  19.00  model=    173.453 us
+    B=719     spec     T/search=    226.858 us (x1.159)  L2/search=  16.70  model=    153.282 us
+    B=1619    spec     T/search=    212.306 us (x1.084)  L2/search=  14.92  model=    138.267 us
+    B=2657    spec     T/search=    205.548 us (x1.050)  L2/search=  14.02  model=    131.149 us
+    B=5000    spec     T/search=    199.207 us (x1.017)  L2/search=  12.96  model=    123.897 us
+    B=10000   spec     T/search=    195.804 us (x1.000)  L2/search=  11.92  model=    118.549 us
+    B=15221   B_star   T/search=    197.125 us (x1.007)  L2/search=  11.43  model=    117.849 us
+    B=30000   extended T/search=    205.207 us (x1.048)  L2/search=  10.69  model=    120.752 us
+    B=100000  extended T/search=    257.287 us (x1.314)  L2/search=   9.56  model=    148.313 us
+    B=300000  extended T/search=    409.636 us (x2.092)  L2/search=   8.71  model=    229.132 us
+    B=999983  extended T/search=    893.333 us (x4.562)  L2/search=   8.03  model=    484.093 us
+    (5.8 s)
+  k=512  starts=100 trials=3  E=35292 ns D=0.59 ns  B*=E/D=60044  B_opt(measured)=30000  B_opt(model)=60043
+         fit: E=35889 ns D_eff=0.98 ns  B*_fit=36787  R^2=0.9997
+    B=5       spec     T/search=   3646.244 us (x3.522)  L2/search=  94.90  model=   3349.211 us
+    B=7       spec     T/search=   3163.092 us (x3.055)  L2/search=  81.40  model=   2872.769 us
+    B=13      spec     T/search=   2692.901 us (x2.601)  L2/search=  68.28  model=   2409.829 us
+    B=31      spec     T/search=   2208.699 us (x2.133)  L2/search=  54.57  model=   1926.157 us
+    B=53      spec     T/search=   1987.461 us (x1.920)  L2/search=  48.45  model=   1710.322 us
+    B=149     spec     T/search=   1666.719 us (x1.610)  L2/search=  39.19  model=   1383.999 us
+    B=311     spec     T/search=   1510.032 us (x1.459)  L2/search=  34.66  model=   1224.752 us
+    B=719     spec     T/search=   1356.364 us (x1.310)  L2/search=  30.56  model=   1081.271 us
+    B=1619    spec     T/search=   1237.503 us (x1.195)  L2/search=  27.14  model=    962.723 us
+    B=2657    spec     T/search=   1196.361 us (x1.156)  L2/search=  25.80  model=    917.416 us
+    B=5000    spec     T/search=   1131.216 us (x1.093)  L2/search=  23.88  model=    853.807 us
+    B=10000   spec     T/search=   1082.382 us (x1.045)  L2/search=  22.22  model=    802.785 us
+    B=30000   extended T/search=   1035.320 us (x1.000)  L2/search=  19.92  model=    746.469 us
+    B=60043   B_star   T/search=   1040.216 us (x1.005)  L2/search=  18.77  model=    737.756 us
+    B=100000  extended T/search=   1071.006 us (x1.034)  L2/search=  17.96  model=    747.232 us
+    B=300000  extended T/search=   1286.612 us (x1.243)  L2/search=  16.47  model=    859.471 us
+    B=999983  extended T/search=   2054.736 us (x1.985)  L2/search=  14.98  model=   1286.139 us
+    (9.4 s)
+  k=1024 starts=40  trials=2  E=402750 ns D=0.59 ns  B*=E/D=686081  B_opt(measured)=300000  B_opt(model)=686081
+         fit: E=200032 ns D_eff=0.86 ns  B*_fit=232433  R^2=1.0000
+    B=5       spec     T/search=  43358.018 us (x4.832)  L2/search= 210.85  model=  84919.837 us
+    B=7       spec     T/search=  37249.584 us (x4.151)  L2/search= 180.70  model=  72776.925 us
+    B=13      spec     T/search=  31482.045 us (x3.508)  L2/search= 151.78  model=  61127.584 us
+    B=31      spec     T/search=  25465.859 us (x2.838)  L2/search= 121.03  model=  48743.424 us
+    B=53      spec     T/search=  22889.160 us (x2.551)  L2/search= 108.00  model=  43497.943 us
+    B=149     spec     T/search=  18593.446 us (x2.072)  L2/search=  87.03  model=  35051.334 us
+    B=311     spec     T/search=  16404.672 us (x1.828)  L2/search=  76.03  model=  30622.466 us
+    B=719     spec     T/search=  14449.153 us (x1.610)  L2/search=  66.25  model=  26688.219 us
+    B=1619    spec     T/search=  13007.511 us (x1.450)  L2/search=  58.70  model=  23652.101 us
+    B=2657    spec     T/search=  12208.605 us (x1.361)  L2/search=  54.98  model=  22156.124 us
+    B=5000    spec     T/search=  11407.605 us (x1.271)  L2/search=  50.88  model=  20513.673 us
+    B=10000   spec     T/search=  10655.870 us (x1.188)  L2/search=  47.02  model=  18979.072 us
+    B=30000   extended T/search=   9664.376 us (x1.077)  L2/search=  41.73  model=  16896.655 us
+    B=100000  extended T/search=   9073.756 us (x1.011)  L2/search=  37.65  model=  15401.537 us
+    B=300000  extended T/search=   8973.140 us (x1.000)  L2/search=  34.62  model=  14527.927 us
+    B=686081  B_star   T/search=   9399.959 us (x1.048)  L2/search=  32.52  model=  14259.780 us
+    B=999983  extended T/search=   9917.448 us (x1.105)  L2/search=  31.82  model=  14411.548 us
+    (25.6 s)
+  k=2048 starts=16  trials=1  E=1475542 ns D=0.59 ns  B*=E/D=2510372  B_opt(measured)=999983  B_opt(model)=999983
+         fit: E=1371032 ns D_eff=0.87 ns  B*_fit=1570466  R^2=1.0000
+    B=5       spec     T/search= 456821.974 us (x5.862)  L2/search= 329.19  model= 485729.982 us
+    B=7       spec     T/search= 391988.971 us (x5.030)  L2/search= 282.31  model= 416563.951 us
+    B=13      spec     T/search= 331662.081 us (x4.256)  L2/search= 237.19  model= 349980.435 us
+    B=31      spec     T/search= 266053.250 us (x3.414)  L2/search= 188.75  model= 278509.497 us
+    B=53      spec     T/search= 237038.518 us (x3.042)  L2/search= 168.31  model= 248353.636 us
+    B=149     spec     T/search= 193528.669 us (x2.484)  L2/search= 136.69  model= 201691.298 us
+    B=311     spec     T/search= 168929.060 us (x2.168)  L2/search= 118.75  model= 175225.917 us
+    B=719     spec     T/search= 150353.302 us (x1.929)  L2/search= 104.50  model= 154203.591 us
+    B=1619    spec     T/search= 132210.628 us (x1.697)  L2/search=  91.75  model= 135397.767 us
+    B=2657    spec     T/search= 123667.198 us (x1.587)  L2/search=  85.62  model= 126366.697 us
+    B=5000    spec     T/search= 114737.979 us (x1.472)  L2/search=  78.94  model= 116512.678 us
+    B=10000   spec     T/search= 106619.362 us (x1.368)  L2/search=  73.06  model= 107868.707 us
+    B=30000   extended T/search=  96541.391 us (x1.239)  L2/search=  65.38  model=  96606.720 us
+    B=100000  extended T/search=  87915.800 us (x1.128)  L2/search=  58.50  model=  86690.651 us
+    B=300000  extended T/search=  81876.753 us (x1.051)  L2/search=  53.94  model=  80500.798 us
+    B=999983  B_star   T/search=  77924.638 us (x1.000)  L2/search=  49.44  model=  75437.882 us
+    (51.2 s)
+
+=== 3-C cross-layer breakdown -> ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/bigint_crosslayer_breakdown.csv
+  k=128  primes=1000 (Pocklington-proven, generated in 0.1 s)
+    ebpsw_mpz_std            none   total=     25277.2 ns  mr2=     2946.8  param=    55.3  lucas=    21691.9  jacobi/prime=3.334 (-  0.0%)  O(1)=  0.0%
+    ebpsw_mpz_crosslayer     mod30  total=     24671.9 ns  mr2=     2831.2  param=    38.3  lucas=    21436.1  jacobi/prime=1.322 (- 60.3%)  O(1)= 47.8%
+    ebpsw_mpz_crosslayer     mod210 total=     24508.1 ns  mr2=     2778.3  param=    30.1  lucas=    21413.0  jacobi/prime=0.800 (- 76.0%)  O(1)= 74.6%
+    khashin_mpz_std          none   total=     16579.0 ns  mr2=        0.0  param=    44.8  frob =    16061.2  jacobi/prime=2.009 (-  0.0%)  O(1)=  0.0%
+    khashin_mpz_crosslayer   mod30  total=     16210.7 ns  mr2=        0.0  param=    26.2  frob =    16062.5  jacobi/prime=0.521 (- 74.1%)  O(1)= 74.3%
+    khashin_mpz_crosslayer   mod210 total=     16143.1 ns  mr2=        0.0  param=    22.8  frob =    16024.3  jacobi/prime=0.264 (- 86.9%)  O(1)= 86.2%
+    (0.3 s)
+  k=256  primes=1000 (Pocklington-proven, generated in 0.4 s)
+    ebpsw_mpz_std            none   total=     82879.5 ns  mr2=     9066.2  param=    71.0  lucas=    73337.8  jacobi/prime=3.298 (-  0.0%)  O(1)=  0.0%
+    ebpsw_mpz_crosslayer     mod30  total=     82594.3 ns  mr2=     9032.0  param=    47.9  lucas=    73091.4  jacobi/prime=1.289 (- 60.9%)  O(1)= 48.4%
+    ebpsw_mpz_crosslayer     mod210 total=     82391.6 ns  mr2=     9027.2  param=    46.1  lucas=    72953.0  jacobi/prime=0.773 (- 76.6%)  O(1)= 74.9%
+    khashin_mpz_std          none   total=     54658.7 ns  mr2=        0.0  param=    52.6  frob =    54075.6  jacobi/prime=2.043 (-  0.0%)  O(1)=  0.0%
+    khashin_mpz_crosslayer   mod30  total=     54163.0 ns  mr2=        0.0  param=    31.5  frob =    53961.3  jacobi/prime=0.532 (- 74.0%)  O(1)= 72.1%
+    khashin_mpz_crosslayer   mod210 total=     54229.0 ns  mr2=        0.0  param=    24.2  frob =    54091.4  jacobi/prime=0.253 (- 87.6%)  O(1)= 86.7%
+    (1.2 s)
+  k=512  primes=1000 (Pocklington-proven, generated in 1.8 s)
+    ebpsw_mpz_std            none   total=    303362.9 ns  mr2=    35809.4  param=   109.0  lucas=   267855.3  jacobi/prime=3.238 (-  0.0%)  O(1)=  0.0%
+    ebpsw_mpz_crosslayer     mod30  total=    303736.4 ns  mr2=    35557.4  param=    60.3  lucas=   267065.1  jacobi/prime=1.234 (- 61.9%)  O(1)= 50.3%
+    ebpsw_mpz_crosslayer     mod210 total=    303585.5 ns  mr2=    35830.1  param=    45.7  lucas=   267718.5  jacobi/prime=0.737 (- 77.2%)  O(1)= 74.3%
+    khashin_mpz_std          none   total=    198226.6 ns  mr2=        0.0  param=    69.1  frob =   197472.3  jacobi/prime=2.011 (-  0.0%)  O(1)=  0.0%
+    khashin_mpz_crosslayer   mod30  total=    197052.4 ns  mr2=        0.0  param=    34.3  frob =   197037.1  jacobi/prime=0.500 (- 75.1%)  O(1)= 75.4%
+    khashin_mpz_crosslayer   mod210 total=    197525.1 ns  mr2=        0.0  param=    24.9  frob =   197701.0  jacobi/prime=0.254 (- 87.4%)  O(1)= 87.1%
+    (4.8 s)
+  k=1024 primes=1000 (Pocklington-proven, generated in 16.0 s)
+    ebpsw_mpz_std            none   total=   1468593.3 ns  mr2=   198255.6  param=   193.5  lucas=  1268215.5  jacobi/prime=3.296 (-  0.0%)  O(1)=  0.0%
+    ebpsw_mpz_crosslayer     mod30  total=   1467109.6 ns  mr2=   198194.6  param=   104.7  lucas=  1268098.4  jacobi/prime=1.286 (- 61.0%)  O(1)= 50.8%
+    ebpsw_mpz_crosslayer     mod210 total=   1467028.0 ns  mr2=   198198.3  param=    88.8  lucas=  1268658.4  jacobi/prime=0.794 (- 75.9%)  O(1)= 74.4%
+    khashin_mpz_std          none   total=    914773.0 ns  mr2=        0.0  param=   112.1  frob =   913713.0  jacobi/prime=2.040 (-  0.0%)  O(1)=  0.0%
+    khashin_mpz_crosslayer   mod30  total=    913884.5 ns  mr2=        0.0  param=    53.3  frob =   914495.5  jacobi/prime=0.526 (- 74.2%)  O(1)= 73.3%
+    khashin_mpz_crosslayer   mod210 total=    914075.5 ns  mr2=        0.0  param=    25.0  frob =   914307.1  jacobi/prime=0.259 (- 87.3%)  O(1)= 87.3%
+    (30.3 s)
+  k=2048 primes=1000 (Pocklington-proven, generated in 183.5 s)
+    ebpsw_mpz_std            none   total=   8470472.9 ns  mr2=  1362311.4  param=   668.3  lucas=  7091102.2  jacobi/prime=3.241 (-  0.0%)  O(1)=  0.0%
+    ebpsw_mpz_crosslayer     mod30  total=   8467629.3 ns  mr2=  1364640.6  param=   496.6  lucas=  7093275.2  jacobi/prime=1.238 (- 61.8%)  O(1)= 49.4%
+    ebpsw_mpz_crosslayer     mod210 total=   8460834.7 ns  mr2=  1362619.1  param=   172.8  lucas=  7096663.2  jacobi/prime=0.732 (- 77.4%)  O(1)= 75.6%
+    khashin_mpz_std          none   total=   5145780.5 ns  mr2=        0.0  param=   305.3  frob =  5148268.7  jacobi/prime=1.977 (-  0.0%)  O(1)=  0.0%
+    khashin_mpz_crosslayer   mod30  total=   5155942.3 ns  mr2=        0.0  param=   268.0  frob =  5154877.2  jacobi/prime=0.484 (- 75.5%)  O(1)= 74.8%
+    khashin_mpz_crosslayer   mod210 total=   5153548.0 ns  mr2=        0.0  param=    78.5  frob =  5147174.0  jacobi/prime=0.232 (- 88.3%)  O(1)= 88.1%
+    (265.2 s)
+
+all methods agree (1015.7 s)
