@@ -1,0 +1,26 @@
+# ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/test_u64_correctness
+# started 2026-12-08T10:59:18+09:00
+test_u64_correctness (quick=0)
+[PASS] 1. all integers in [0, 10^6] agree with the sieve
+       mr_det64 FP=0 FN=0  ebpsw_std FP=0 FN=0  ebpsw_cross_mod30 FP=0 FN=0  ebpsw_cross_mod210 FP=0 FN=0  khashin_std FP=0 FN=0  khashin_cross_mod30 FP=0 FN=0  khashin_cross_mod210 FP=0 FN=0  qft FP=0 FN=0  (0.6 s)
+[PASS] 2. cross-layer parameter choice == standard (D,P,Q for EBPSW; c for Khashin)
+       compared 495174 (D,P,Q) and 495174 c selections over n in [129, 10^6] (mod30 and mod210 states), mismatches=0 
+[PASS] 3a. known hard composites are rejected by every method (and are genuinely hard)
+       26 numbers x 8 methods
+[PASS] 3b. every composite < 10^6 that passes some EBPSW sub-test is rejected by all methods
+       spsp(2)=46, strong-Lucas psp (A*)=58, V_{n+1}=2Q psp=1, Euler-Q psp=59; 145 such composites, all rejected: 145
+[PASS] 4a. 2^64-59, 2^64-83, 2^64-95 are prime for every method
+[PASS] 4b. all 10,000 integers below 2^64 agree with an independent sieve
+       [2^64-10000, 2^64): 218 primes by an independent window sieve (5.3 s); mismatches: mr_det64=0 ebpsw_std=0 ebpsw_cross_mod30=0 ebpsw_cross_mod210=0 khashin_std=0 khashin_cross_mod30=0 khashin_cross_mod210=0 qft=0
+[PASS] 5a. EBPSW (mod 210): D decided in O(1) for ~75% of selections
+       measured 0.7500 over 2336741 selections in [1e7, 1e7+4e+07) (D=5: 1168419, D=-7: 584117, D=9 skipped: 584208); mod 30 state: 0.5000 (D=-7 needs a Jacobi symbol there)
+[PASS] 5b. Khashin: c decided in O(1) for ~75% (mod 30) / ~87.5% (mod 210) of candidates
+       measured 0.7500 (mod 30, 10666668 candidates) / 0.8750 (mod 210, 9142859 candidates). The specification's 93.75% / 96.875% assume c = -1 and c = 2, which make the test unsound (see 7.)
+[PASS] 5c. square checks only on the fallback path (Khashin cross-layer)
+       square checks 1142857 (mod 210), 2666668 (mod 30)
+[PASS] 6. CollectMetrics=false never writes Metrics (read-only page); CollectMetrics=true does
+       180000 calls with Metrics on a PROT_READ page: no write; true-path counters updated: yes
+[PASS] 7. specification's Khashin sequence (c = -1, 2, 3, ...) degenerates to the base-2 Euler test
+       with c = -1 the test equals 2^((n-1)/2) == (2/n) for all 249968 cases (mismatches 0); that variant accepts 10 composites below 10^6, e.g. 2047 42799 90751 256999 271951 (the library uses odd primes c instead)
+
+ALL PASSED (0 failure(s), 11.3 s)

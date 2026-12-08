@@ -1,0 +1,70 @@
+=== 2026-12-08T10:59:18+0900 start (bigint re-run)
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	49%; discharging; 1:57 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 4.03 3.18 3.08 }
+=== 2026-12-08T11:00:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	48%; discharging; 1:52 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 3.38 3.13 3.07 }
+=== 2026-12-08T11:01:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	48%; discharging; 1:42 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 2.80 3.00 3.02 }
+=== 2026-12-08T11:02:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	47%; discharging; 1:32 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 2.79 2.95 3.00 }
+=== 2026-12-08T11:03:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	47%; discharging; 1:23 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 3.52 3.18 3.08 }
+=== 2026-12-08T11:04:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	46%; discharging; 1:17 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 3.05 3.11 3.06 }
+=== 2026-12-08T11:05:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	45%; discharging; 1:18 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 2.99 3.09 3.06 }
+=== 2026-12-08T11:06:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	45%; discharging; 1:16 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 3.10 3.06 3.05 }
+=== 2026-12-08T11:07:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	43%; discharging; 1:05 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 4.60 3.56 3.24 }
+=== 2026-12-08T11:08:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	43%; discharging; 1:08 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 6.02 3.97 3.40 }
+=== 2026-12-08T11:09:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	42%; discharging; 1:05 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 5.28 4.09 3.48 }
+=== 2026-12-08T11:10:18+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	42%; discharging; 1:01 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 4.31 3.98 3.48 }
+=== 2026-12-08T11:11:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	41%; discharging; 1:06 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 3.45 3.81 3.45 }
+=== 2026-12-08T11:12:13+0900 end (exit 0)
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	41%; discharging; 1:11 remaining present: true
+lid closed: "AppleClamshellState" = No
+loadavg: { 3.43 3.73 3.44 }

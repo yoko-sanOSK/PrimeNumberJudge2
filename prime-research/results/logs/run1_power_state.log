@@ -1,0 +1,224 @@
+=== 2026-12-08T09:40:49+0900 start
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	81%; discharging; 4:02 remaining present: true
+loadavg: { 2.74 3.16 4.18 }
+=== 2026-12-08T09:41:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	80%; discharging; 3:42 remaining present: true
+loadavg: { 2.76 3.05 4.07 }
+=== 2026-12-08T09:42:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	80%; discharging; 3:32 remaining present: true
+loadavg: { 3.19 3.11 4.02 }
+=== 2026-12-08T09:43:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	79%; discharging; 3:12 remaining present: true
+loadavg: { 3.00 3.08 3.95 }
+=== 2026-12-08T09:44:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	79%; discharging; 3:02 remaining present: true
+loadavg: { 2.94 3.02 3.86 }
+=== 2026-12-08T09:45:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	79%; discharging; 3:12 remaining present: true
+loadavg: { 5.40 4.07 4.22 }
+=== 2026-12-08T09:46:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	78%; discharging; 3:07 remaining present: true
+loadavg: { 3.71 3.85 4.13 }
+=== 2026-12-08T09:47:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	78%; discharging; 3:17 remaining present: true
+loadavg: { 2.74 3.54 3.99 }
+=== 2026-12-08T09:48:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	77%; discharging; 3:20 remaining present: true
+loadavg: { 2.63 3.34 3.88 }
+=== 2026-12-08T09:49:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	77%; discharging; 3:10 remaining present: true
+loadavg: { 2.70 3.23 3.80 }
+=== 2026-12-08T09:50:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	76%; discharging; 2:50 remaining present: true
+loadavg: { 3.18 3.22 3.75 }
+=== 2026-12-08T09:51:49+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	76%; discharging; 2:49 remaining present: true
+loadavg: { 2.77 3.10 3.67 }
+=== 2026-12-08T09:52:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	76%; discharging; 2:57 remaining present: true
+loadavg: { 2.86 3.04 3.61 }
+=== 2026-12-08T09:53:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	75%; discharging; 3:07 remaining present: true
+loadavg: { 2.24 2.84 3.49 }
+=== 2026-12-08T09:54:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	75%; discharging; 3:04 remaining present: true
+loadavg: { 2.52 2.81 3.43 }
+=== 2026-12-08T09:55:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	74%; discharging; 3:05 remaining present: true
+loadavg: { 2.47 2.74 3.36 }
+=== 2026-12-08T09:56:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	74%; discharging; 3:13 remaining present: true
+loadavg: { 2.74 2.78 3.33 }
+=== 2026-12-08T09:57:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	74%; discharging; 3:08 remaining present: true
+loadavg: { 2.28 2.63 3.24 }
+=== 2026-12-08T09:58:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	73%; discharging; 3:17 remaining present: true
+loadavg: { 2.15 2.56 3.17 }
+=== 2026-12-08T09:59:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	73%; discharging; 3:07 remaining present: true
+loadavg: { 2.22 2.51 3.11 }
+=== 2026-12-08T10:00:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	72%; discharging; 3:06 remaining present: true
+loadavg: { 2.15 2.42 3.03 }
+=== 2026-12-08T10:01:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	72%; discharging; 3:04 remaining present: true
+loadavg: { 2.08 2.35 2.96 }
+=== 2026-12-08T10:02:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	72%; discharging; 2:56 remaining present: true
+loadavg: { 2.25 2.33 2.91 }
+=== 2026-12-08T10:03:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	71%; discharging; 2:57 remaining present: true
+loadavg: { 2.27 2.31 2.86 }
+=== 2026-12-08T10:04:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	71%; discharging; 3:07 remaining present: true
+loadavg: { 2.14 2.26 2.80 }
+=== 2026-12-08T10:05:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	70%; discharging; 2:58 remaining present: true
+loadavg: { 2.20 2.25 2.76 }
+=== 2026-12-08T10:06:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	70%; discharging; 3:08 remaining present: true
+loadavg: { 2.06 2.20 2.71 }
+=== 2026-12-08T10:07:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	70%; discharging; 3:01 remaining present: true
+loadavg: { 2.03 2.17 2.66 }
+=== 2026-12-08T10:08:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	69%; discharging; 2:59 remaining present: true
+loadavg: { 2.81 2.36 2.70 }
+=== 2026-12-08T10:09:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	69%; discharging; 2:56 remaining present: true
+loadavg: { 2.93 2.47 2.71 }
+=== 2026-12-08T10:10:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	69%; discharging; 3:06 remaining present: true
+loadavg: { 2.36 2.41 2.67 }
+=== 2026-12-08T10:11:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	68%; discharging; 3:00 remaining present: true
+loadavg: { 2.54 2.43 2.66 }
+=== 2026-12-08T10:12:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	68%; discharging; 2:50 remaining present: true
+loadavg: { 2.68 2.47 2.66 }
+=== 2026-12-08T10:13:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	67%; discharging; 2:49 remaining present: true
+loadavg: { 2.42 2.44 2.64 }
+=== 2026-12-08T10:14:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	67%; discharging; 2:44 remaining present: true
+loadavg: { 2.33 2.42 2.61 }
+=== 2026-12-08T10:15:50+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	67%; discharging; 2:54 remaining present: true
+loadavg: { 2.62 2.48 2.62 }
+=== 2026-12-08T10:16:51+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	66%; discharging; 2:44 remaining present: true
+loadavg: { 2.86 2.58 2.65 }
+=== 2026-12-08T10:17:51+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	66%; discharging; 2:30 remaining present: true
+loadavg: { 3.00 2.67 2.67 }
+=== 2026-12-08T10:18:51+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	65%; discharging; 2:27 remaining present: true
+loadavg: { 2.90 2.72 2.69 }
+=== 2026-12-08T10:19:51+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	64%; discharging; 2:07 remaining present: true
+loadavg: { 2.59 2.65 2.66 }
+=== 2026-12-08T10:20:51+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	64%; discharging; 2:03 remaining present: true
+loadavg: { 3.11 2.79 2.71 }
+=== 2026-12-08T10:24:30+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	64%; discharging; (no estimate) present: true
+loadavg: { 6.45 4.10 3.23 }
+=== 2026-12-08T10:27:14+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	63%; discharging; (no estimate) present: true
+loadavg: { 10.57 6.40 4.19 }
+=== 2026-12-08T10:29:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	63%; discharging; (no estimate) present: true
+loadavg: { 5.78 5.76 4.10 }
+=== 2026-12-08T10:30:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	63%; discharging; (no estimate) present: true
+loadavg: { 3.45 5.10 3.96 }
+=== 2026-12-08T10:31:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	62%; discharging; 2:55 remaining present: true
+loadavg: { 2.63 4.56 3.84 }
+=== 2026-12-08T10:32:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	62%; discharging; 2:59 remaining present: true
+loadavg: { 2.81 4.26 3.77 }
+=== 2026-12-08T10:33:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	61%; discharging; 2:51 remaining present: true
+loadavg: { 2.40 3.88 3.66 }
+=== 2026-12-08T10:34:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	61%; discharging; 2:51 remaining present: true
+loadavg: { 2.22 3.55 3.55 }
+=== 2026-12-08T10:35:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	61%; discharging; 3:01 remaining present: true
+loadavg: { 2.15 3.29 3.45 }
+=== 2026-12-08T10:36:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	60%; discharging; 3:02 remaining present: true
+loadavg: { 1.94 3.01 3.33 }
+=== 2026-12-08T10:37:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	60%; discharging; 2:52 remaining present: true
+loadavg: { 2.02 2.83 3.24 }
+=== 2026-12-08T10:38:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	60%; discharging; 2:42 remaining present: true
+loadavg: { 1.97 2.67 3.15 }
+=== 2026-12-08T10:39:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	59%; discharging; 2:36 remaining present: true
+loadavg: { 1.81 2.50 3.05 }
+=== 2026-12-08T10:40:12+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	59%; discharging; 2:37 remaining present: true
+loadavg: { 1.85 2.39 2.97 }
+=== 2026-12-08T10:40:42+0900 end (exit 0)
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	59%; discharging; 2:37 remaining present: true
+loadavg: { 1.87 2.35 2.94 }

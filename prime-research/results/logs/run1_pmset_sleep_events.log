@@ -1,0 +1,25 @@
+2026-12-08 09:53:29 +0900 Assertions          	PID 594(powerd) Summary UserIsActive "com.apple.powermanagement.lidopen" 00:48:51  id:0x0x90000811d [System: PrevIdle PrevD
+2026-12-08 10:08:29 +0900 Assertions          	PID 594(powerd) Summary UserIsActive "com.apple.powermanagement.lidopen" 01:03:51  id:0x0x90000811d [System: PrevIdle PrevD
+2026-12-08 10:20:51 +0900 Assertions          	PID 594(powerd) Summary UserIsActive "com.apple.powermanagement.lidopen" 01:16:14  id:0x0x90000811d [System: PrevIdle PrevD
+2026-12-08 10:20:56 +0900 Sleep               	Entering Sleep state due to 'Clamshell Sleep':TCPKeepAlive=active Using Batt (Charge:64%) 100 secs  
+2026-12-08 10:22:36 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:64%) 11
+2026-12-08 10:22:47 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:64%) 11 secs   
+2026-12-08 10:22:58 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:64%) 11
+2026-12-08 10:23:09 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:64%) 77 secs   
+2026-12-08 10:24:26 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:64%) 9 
+2026-12-08 10:24:35 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:64%) 2 secs    
+2026-12-08 10:24:37 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:64%) 5 
+2026-12-08 10:24:42 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:64%) 80 secs   
+2026-12-08 10:26:02 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:64%) 11
+2026-12-08 10:26:13 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:63%) 10 secs   
+2026-12-08 10:26:23 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:63%) 11
+2026-12-08 10:26:34 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:63%) 16 secs   
+2026-12-08 10:26:50 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:63%) 11
+2026-12-08 10:27:01 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:63%) 7 secs    
+2026-12-08 10:27:08 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:63%) 11
+2026-12-08 10:27:19 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:63%) 43 secs   
+2026-12-08 10:28:02 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:63%) 8 
+2026-12-08 10:28:10 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:63%) 20 secs   
+2026-12-08 10:28:29 +0900 Assertions          	PID 594(powerd) TurnedOn UserIsActive "com.apple.powermanagement.lidopen" 00:00:00  id:0x0x90000811d [System: PrevIdle Prev
+2026-12-08 10:28:30 +0900 Wake                	Wake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x70070000) lid SMC.OutboxNotEmpty RTP.multi-touch/UserActivity Asse
+2026-12-08 10:41:12 +0900 Assertions          	PID 594(powerd) Summary UserIsActive "com.apple.powermanagement.lidopen" 00:12:42  id:0x0x90000811d [System: PrevIdle DeclU

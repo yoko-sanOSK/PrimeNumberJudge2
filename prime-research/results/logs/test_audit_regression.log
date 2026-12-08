@@ -1,0 +1,27 @@
+# ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/test_audit_regression
+# started 2026-12-08T11:00:08+09:00
+test_audit_regression (quick=0)
+[PASS] 1. Montgomery64 with n >= 2^63 (incl. 2^64-1, 2^63+1, 2^64-59)
+       15000000 operand pairs x 7 operations vs unsigned __int128, mismatches=0
+[PASS] 2. is_perfect_square_u64 around 2^53 and below 2^64
+       82000017 inputs vs exact integer square root, mismatches=0
+[PASS] 3a. Method A*: D = 5 -> (P, Q) = (5, 5); D = P^2 - 4Q for the first 60 Selfridge D
+       mismatches=0
+[PASS] 3b. cross-layer D = -7: (-7/n) = (n/7) for n = 1 and n = 3 (mod 4)
+       n = 1 mod 4: 1285560, n = 3 mod 4: 1286131, mismatches=0
+[PASS] 3c. n = 7 is prime in every variant; multiples of 7 are composite with the mod-30 state
+       n = 7: prime; 266661 multiples of 7 checked, wrong=0
+[PASS] 3d. primes below 2^64 satisfy strong Lucas, V_{n+1} = 2Q and Euler; cross-layer == standard == MR det7
+       667688 odd n below 2^64 (30000 primes): failed conditions=0, disagreements=0
+[PASS] 4. Khashin: odd perfect squares (n = 1 mod 8) never take an O(1) branch and are rejected by the square check
+       u64: 2476185 cases, O(1)-decided=0, wrong=0; multi-precision wrong=0
+[PASS] 5. candidate generators return the smallest prime >= start even for small starts (FN = 0)
+       36012 searches (start 0..3000, 12 generators), wrong=0
+[PASS] 6a. decimal screening on every digit string of length 2..5 (with leading zeros)
+       111100 strings: false negatives=0 (e.g. "07", "003" before the fix), mismatches for n >= 10=0
+[PASS] 6b. DecimalEditScreen == screening of the edited string (every edit of every 2..4-digit base)
+       432000 edits, mismatches=0
+[PASS] 6c. long strings (20..1300 digits) and their edits vs GMP gcd(n, 30) / gcd(n, 210)
+       90000 cases, mismatches=0
+
+ALL PASSED (0 failure(s), 8.8 s)

@@ -1,0 +1,36 @@
+# ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/bench_nibble_entropy --csv=~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/nibble_entropy.csv
+# started 2026-12-08T09:41:45+09:00
+bench_nibble_entropy: sizes=default runs=30 warmup=3 csv=~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/nibble_entropy.csv
+timer: resolution 41.0 ns, overhead 0.0 ns
+
+== N = 300000 (decades 1..30000, numbers 11..N; 119996 candidates) ==
+build: vector<bool> 1.1 ms (37501 bytes), packed nibble 0.1 ms (30024 bytes incl. cumulative popcount)
+mod30: H = 2.4241 bits/decade (fixed 2.667, raw 4.000), violations = 0
+  (if decade 30000 is counted up to 300009: per-class H = 1.817383 / 3.635200 / 1.819778, mean 2.424120)
+paper check: mean H 2.424086 vs 2.4241 (diff -1.4e-05), per-class max |diff| 1.2e-04, histogram cells differing from the paper: 0 / 48
+mod210: H = 2.1868 bits/decade (fixed 2.286, raw 4.000), violations = 0
+verify mod30: TP=25993 FP=54005 TN=39998 FN=0
+  vector_bool  median     0.1817 ms  (95% CI of median [0.1761, 0.1897], cv 0.147, batch 6)  x1.0
+  nibble_u8    median     0.0717 ms  (95% CI of median [0.0622, 0.0807], cv 0.274, batch 20)  x2.5
+  word_u64     median     0.0057 ms  (95% CI of median [0.0043, 0.0078], cv 0.384, batch 506)  x32.1
+verify mod210: TP=25993 FP=42577 TN=51426 FN=0
+  vector_bool  median     0.2245 ms  (95% CI of median [0.1920, 0.2697], cv 0.448, batch 6)  x1.0
+  nibble_u8    median     0.0725 ms  (95% CI of median [0.0644, 0.0763], cv 0.182, batch 20)  x3.1
+  word_u64     median     0.0037 ms  (95% CI of median [0.0037, 0.0040], cv 0.163, batch 342)  x60.2
+pi(x): 1300006 checks, max |error| = 0; 10^6 random queries: mean 1.53 ns/query (median 1.45)
+
+== N = 100000000 (decades 1..10000000, numbers 11..N; 39999996 candidates) ==
+build: vector<bool> 389.2 ms (12500001 bytes), packed nibble 42.5 ms (10000024 bytes incl. cumulative popcount)
+mod30: H = 2.0072 bits/decade (fixed 2.667, raw 4.000), violations = 0
+mod210: H = 1.8616 bits/decade (fixed 2.286, raw 4.000), violations = 0
+verify mod30: TP=5761451 FP=20905213 TN=13333332 FN=0
+  vector_bool  median    59.4578 ms  (95% CI of median [55.4867, 66.1888], cv 0.099, batch 1)  x1.0
+  nibble_u8    median    18.3976 ms  (95% CI of median [17.9206, 18.6649], cv 0.057, batch 1)  x3.2
+  word_u64     median     0.9873 ms  (95% CI of median [0.9823, 1.0001], cv 0.031, batch 1)  x60.2
+verify mod210: TP=5761451 FP=17095690 TN=17142855 FN=0
+  vector_bool  median    62.2225 ms  (95% CI of median [60.0555, 64.7588], cv 0.092, batch 1)  x1.0
+  nibble_u8    median    19.6627 ms  (95% CI of median [19.5563, 21.0264], cv 0.071, batch 1)  x3.2
+  word_u64     median     1.1823 ms  (95% CI of median [1.1782, 1.1957], cv 0.034, batch 1)  x52.6
+pi(x): 3000009 checks, max |error| = 0; 10^6 random queries: mean 1.98 ns/query (median 1.96)
+
+all requirements satisfied; wrote ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/nibble_entropy.csv

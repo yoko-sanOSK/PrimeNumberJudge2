@@ -1,0 +1,87 @@
+# ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/bench_decimal_str --out ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/decimal_screening.csv
+# started 2026-12-08T10:35:36+09:00
+bench_decimal_str: quick=0 workload=all seed=20261130 out=~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/decimal_screening.csv GMP 6.3.0
+build: Release [-O3 -march=native -DNDEBUG] AppleClang 21.0.0.21000401
+self-test: decimal screening == u64 mod30/mod210 for n in [10, 2e6] and 1e6 random 64-bit n: ok (0.1 s)
+  random_list d=50   (~167 bit) strings=10000 trials=3  mpz_set_str=0.07 us/string
+    baseline_parse_then_gmp                        8.65 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=10000 primes=103
+    baseline_parse_then_ebpsw                     11.78 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=1369 primes=103
+    proposal_str_mod30_then_ebpsw                 11.16 ms  x1.0555 vs pair  skip= 72.81% (theory  73.33%)  front-end x 2.672  L2=1369 primes=103
+    proposal_str_mod210_then_ebpsw                11.19 ms  x1.0526 vs pair  skip= 76.60% (theory  77.14%)  front-end x 2.735  L2=1369 primes=103
+    proposal_str_mod210_then_gmp                   8.09 ms  x1.0693 vs pair  skip= 76.60% (theory  77.14%)  front-end x 2.535  L2=2340 primes=103
+    (0.2 s)
+  digit_edit  d=50   (~167 bit) strings=10000 trials=3 last-digit edits=2.07%  mpz_set_str=0.07 us/string
+    baseline_parse_then_gmp                       19.96 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=10000 primes=234
+    baseline_parse_then_ebpsw                     27.12 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=3440 primes=234
+    proposal_str_mod30_then_ebpsw                 26.81 ms  x1.0117 vs pair  skip= 32.44% (theory  34.25%)  front-end x 1.353  L2=3440 primes=234
+    proposal_str_mod210_then_ebpsw                26.73 ms  x1.0147 vs pair  skip= 42.22% (theory  43.65%)  front-end x 1.429  L2=3440 primes=234
+    proposal_str_mod210_then_gmp                  19.72 ms  x1.0122 vs pair  skip= 42.22% (theory  43.65%)  front-end x 1.239  L2=5778 primes=234
+    baseline_incremental_bin_then_ebpsw           26.55 ms  x1.0215 vs pair  skip=  0.00% (theory   0.00%)  front-end x 2.576  L2=3440 primes=234
+    proposal_incremental_mod210_then_ebpsw        26.34 ms  x1.0079 vs pair  skip= 42.22% (theory  43.65%)  front-end x 1.324  L2=3440 primes=234
+    (0.6 s)
+  random_list d=100  (~333 bit) strings=10000 trials=3  mpz_set_str=0.13 us/string
+    baseline_parse_then_gmp                       20.09 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=10000 primes=45
+    baseline_parse_then_ebpsw                     28.02 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=1350 primes=45
+    proposal_str_mod30_then_ebpsw                 26.93 ms  x1.0407 vs pair  skip= 73.02% (theory  73.33%)  front-end x 2.970  L2=1350 primes=45
+    proposal_str_mod210_then_ebpsw                26.88 ms  x1.0424 vs pair  skip= 77.16% (theory  77.14%)  front-end x 3.068  L2=1350 primes=45
+    proposal_str_mod210_then_gmp                  19.08 ms  x1.0531 vs pair  skip= 77.16% (theory  77.14%)  front-end x 2.911  L2=2284 primes=45
+    (0.4 s)
+  digit_edit  d=100  (~333 bit) strings=10000 trials=3 last-digit edits=1.80%  mpz_set_str=0.13 us/string
+    baseline_parse_then_gmp                       49.47 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=10000 primes=112
+    baseline_parse_then_ebpsw                     68.47 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=3396 primes=112
+    proposal_str_mod30_then_ebpsw                 67.81 ms  x1.0097 vs pair  skip= 33.48% (theory  34.13%)  front-end x 1.385  L2=3396 primes=112
+    proposal_str_mod210_then_ebpsw                67.73 ms  x1.0109 vs pair  skip= 42.14% (theory  43.54%)  front-end x 1.449  L2=3396 primes=112
+    proposal_str_mod210_then_gmp                  48.78 ms  x1.0141 vs pair  skip= 42.14% (theory  43.54%)  front-end x 1.323  L2=5786 primes=112
+    baseline_incremental_bin_then_ebpsw           67.07 ms  x1.0208 vs pair  skip=  0.00% (theory   0.00%)  front-end x 3.777  L2=3396 primes=112
+    proposal_incremental_mod210_then_ebpsw        67.02 ms  x1.0007 vs pair  skip= 42.14% (theory  43.54%)  front-end x 1.394  L2=3396 primes=112
+    (1.4 s)
+  random_list d=300  (~997 bit) strings=10000 trials=2  mpz_set_str=0.37 us/string
+    baseline_parse_then_gmp                      178.99 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=10000 primes=15
+    baseline_parse_then_ebpsw                    279.58 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=1356 primes=15
+    proposal_str_mod30_then_ebpsw                277.76 ms  x1.0066 vs pair  skip= 72.74% (theory  73.33%)  front-end x 3.225  L2=1356 primes=15
+    proposal_str_mod210_then_ebpsw               279.81 ms  x0.9992 vs pair  skip= 76.93% (theory  77.14%)  front-end x 3.397  L2=1356 primes=15
+    proposal_str_mod210_then_gmp                 176.22 ms  x1.0157 vs pair  skip= 76.93% (theory  77.14%)  front-end x 3.416  L2=2307 primes=15
+    (2.5 s)
+  digit_edit  d=300  (~997 bit) strings=10000 trials=2 last-digit edits=1.80%  mpz_set_str=0.38 us/string
+    baseline_parse_then_gmp                      416.98 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=10000 primes=30
+    baseline_parse_then_ebpsw                    678.98 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=3365 primes=30
+    proposal_str_mod30_then_ebpsw                677.55 ms  x1.0021 vs pair  skip= 34.43% (theory  34.13%)  front-end x 1.435  L2=3365 primes=30
+    proposal_str_mod210_then_ebpsw               677.39 ms  x1.0023 vs pair  skip= 44.24% (theory  43.54%)  front-end x 1.539  L2=3365 primes=30
+    proposal_str_mod210_then_gmp                 416.60 ms  x1.0009 vs pair  skip= 44.24% (theory  43.54%)  front-end x 1.490  L2=5576 primes=30
+    baseline_incremental_bin_then_ebpsw          673.67 ms  x1.0079 vs pair  skip=  0.00% (theory   0.00%)  front-end x 6.518  L2=3365 primes=30
+    proposal_incremental_mod210_then_ebpsw       675.35 ms  x0.9975 vs pair  skip= 44.24% (theory  43.54%)  front-end x 1.506  L2=3365 primes=30
+    (8.6 s)
+  random_list d=617  (~2050 bit) strings=10000 trials=1  mpz_set_str=0.82 us/string
+    baseline_parse_then_gmp                     1263.25 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=10000 primes=1
+    baseline_parse_then_ebpsw                   1965.58 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=1364 primes=1
+    proposal_str_mod30_then_ebpsw               1956.18 ms  x1.0048 vs pair  skip= 73.03% (theory  73.33%)  front-end x 3.368  L2=1364 primes=1
+    proposal_str_mod210_then_ebpsw              1957.75 ms  x1.0040 vs pair  skip= 76.94% (theory  77.14%)  front-end x 3.566  L2=1364 primes=1
+    proposal_str_mod210_then_gmp                1261.60 ms  x1.0013 vs pair  skip= 76.94% (theory  77.14%)  front-end x 3.626  L2=2306 primes=1
+    (8.6 s)
+  digit_edit  d=617  (~2050 bit) strings=10000 trials=1 last-digit edits=1.80%  mpz_set_str=0.82 us/string
+    baseline_parse_then_gmp                     3215.02 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=10000 primes=18
+    baseline_parse_then_ebpsw                   5155.08 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=3526 primes=18
+    proposal_str_mod30_then_ebpsw               5155.81 ms  x0.9999 vs pair  skip= 32.80% (theory  34.13%)  front-end x 1.441  L2=3526 primes=18
+    proposal_str_mod210_then_ebpsw              5145.03 ms  x1.0020 vs pair  skip= 41.84% (theory  43.54%)  front-end x 1.515  L2=3526 primes=18
+    proposal_str_mod210_then_gmp                3209.20 ms  x1.0018 vs pair  skip= 41.84% (theory  43.54%)  front-end x 1.486  L2=5816 primes=18
+    baseline_incremental_bin_then_ebpsw         5142.72 ms  x1.0024 vs pair  skip=  0.00% (theory   0.00%)  front-end x 8.823  L2=3526 primes=18
+    proposal_incremental_mod210_then_ebpsw      5158.49 ms  x0.9969 vs pair  skip= 41.84% (theory  43.54%)  front-end x 1.533  L2=3526 primes=18
+    (32.4 s)
+  random_list d=1234 (~4100 bit) strings=10000 trials=1  mpz_set_str=1.90 us/string
+    baseline_parse_then_gmp                     6806.38 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=10000 primes=3
+    baseline_parse_then_ebpsw                  13518.76 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=1373 primes=3
+    proposal_str_mod30_then_ebpsw              13532.19 ms  x0.9990 vs pair  skip= 72.98% (theory  73.33%)  front-end x 3.423  L2=1373 primes=3
+    proposal_str_mod210_then_ebpsw             13532.45 ms  x0.9990 vs pair  skip= 76.46% (theory  77.14%)  front-end x 3.686  L2=1373 primes=3
+    proposal_str_mod210_then_gmp                6791.00 ms  x1.0023 vs pair  skip= 76.46% (theory  77.14%)  front-end x 3.749  L2=2354 primes=3
+    (54.6 s)
+  digit_edit  d=1234 (~4100 bit) strings=10000 trials=1 last-digit edits=1.80%  mpz_set_str=1.89 us/string
+    baseline_parse_then_gmp                    16209.04 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=10000 primes=3
+    baseline_parse_then_ebpsw                  32652.50 ms  x1.0000 vs pair  skip=  0.00% (theory   0.00%)  front-end x 1.000  L2=3338 primes=3
+    proposal_str_mod30_then_ebpsw              32794.58 ms  x0.9957 vs pair  skip= 31.86% (theory  34.13%)  front-end x 1.421  L2=3338 primes=3
+    proposal_str_mod210_then_ebpsw             32763.95 ms  x0.9966 vs pair  skip= 41.61% (theory  43.54%)  front-end x 1.554  L2=3338 primes=3
+    proposal_str_mod210_then_gmp               16089.02 ms  x1.0075 vs pair  skip= 41.61% (theory  43.54%)  front-end x 1.533  L2=5839 primes=3
+    baseline_incremental_bin_then_ebpsw        32722.40 ms  x0.9979 vs pair  skip=  0.00% (theory   0.00%)  front-end x11.654  L2=3338 primes=3
+    proposal_incremental_mod210_then_ebpsw     32716.28 ms  x1.0002 vs pair  skip= 41.61% (theory  43.54%)  front-end x 1.567  L2=3338 primes=3
+    (196.5 s)
+
+all checks passed (prime sets identical across methods); wrote ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/decimal_screening.csv (305.8 s)
