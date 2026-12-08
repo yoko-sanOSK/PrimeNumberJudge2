@@ -13,6 +13,12 @@
 //                                    その場で測り（9 回に分けて最小値）、限界条件 E/p = D から B* = E/D とする
 //       根拠：素数 p を L1 に加えると、p に届いた候補 1 個につき D の費用がかかり、確率 1/p で E が省ける。
 //             したがって E/p > D の間は p を加える方が得で、最適な上界は B* ≈ E/D
+//     B_star_corr()                : 初期剰余の費用を入れた補正版 B* = E/(D + I/S)（修正案 5）。
+//       I = 探索 1 回の初めに L1 の素数 1 個の初期剰余を求める時間（calibrate_E_D で E/D の上界の生成器の init を測る）、
+//       S(B) = 探索 1 回あたりに L1 を通り抜ける候補の数 ≈ k·ln 2·∏_{p ≤ B}(1 − 1/p)（次の素数までの距離の期待値
+//       k·ln 2 に、B 以下の素数で割り切れない割合を掛けたもの。Mertens の定理で ≈ k·ln 2·e^{−γ}/ln B）。
+//       素数 p を加えたときの変化は ΔT = D·S + I − E·S/p なので、ΔT = 0 から p = E/(D + I/S(p))。
+//       S が B によるので不動点として解く（corrected_cutoff）
 //
 //   search_next_prime_profiled : 生成器（L0+L1）と L2 の時間を分けて測る探索
 
@@ -21,6 +27,7 @@
 #include <gmp.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <random>
 #include <vector>
@@ -102,11 +109,54 @@ inline std::uint64_t openssl_bound_for_bits(std::uint64_t bits) {
     return odd_primes_table()[static_cast<std::size_t>(T - 2)];  // 奇素数の T − 1 番目
 }
 
+// 2 を含む素数 p ≤ B について ∏(1 − 1/p)（B は素数表の上限で頭打ち。B < 2 なら 1）。
+// 素数表と同じ並びの累積和 Σ log(1 − 1/p) を最初に使うときに 1 回だけ作る
+inline double prime_sieve_survival(double B) {
+    static const std::vector<double> cum = [] {
+        std::vector<double> c;
+        c.reserve(odd_primes_table().size());
+        double acc = std::log(0.5);  // p = 2
+        for (std::uint64_t p : odd_primes_table()) {
+            acc += std::log1p(-1.0 / static_cast<double>(p));
+            c.push_back(acc);
+        }
+        return c;
+    }();
+    if (B < 2) return 1.0;
+    const std::vector<std::uint64_t>& t = odd_primes_table();
+    const auto it = std::upper_bound(t.begin(), t.end(), static_cast<std::uint64_t>(B));
+    if (it == t.begin()) return 0.5;  // 2 ≤ B < 3
+    return std::exp(cum[static_cast<std::size_t>(it - t.begin()) - 1]);
+}
+
+// 探索 1 回あたりに L1（上界 B）を通り抜ける候補の数の期待値 S(B) ≈ k·ln 2·∏_{p ≤ B}(1 − 1/p)
+inline double l1_survivors_per_search(std::uint64_t bits, double B) {
+    return static_cast<double>(bits) * std::log(2.0) * prime_sieve_survival(B);
+}
+
+// 補正した最適な上界：B = E/(D + I/S(B)) の不動点。I = 0 なら E/D（どちらも [11, 素数表の最後の素数] に収める）。
+// f(B) = E/(D + I/S(B)) は B について減少し、不動点での傾きの大きさは 1/ln B 未満なので、反復は縮小写像で収束する
+inline double corrected_cutoff(double E, double D, double I, std::uint64_t bits) {
+    if (!(E > 0) || !(D > 0)) return 0;
+    const double lo = 11.0, hi = static_cast<double>(max_table_prime());
+    double B = std::clamp(E / D, lo, hi);
+    if (!(I > 0)) return B;
+    for (int it = 0; it < 200; ++it) {
+        const double nb = std::clamp(E / (D + I / l1_survivors_per_search(bits, B)), lo, hi);
+        if (std::fabs(nb - B) <= 1e-12 * B) return nb;
+        B = nb;
+    }
+    return B;
+}
+
 struct EDCalibration {
     std::uint64_t bits = 0;
     double E_ns = 0;  // 底 2 の MR 1 回
     double D_ns = 0;  // 単精度の剰余チェック 1 回（(mods[i] + offset) mod p_i）
+    double I_ns = 0;  // 探索 1 回の初めの、L1 の素数 1 個あたりの初期剰余の計算（上界 E/D の生成器の init ÷ 素数の個数）
     [[nodiscard]] double B_star() const { return D_ns > 0 ? E_ns / D_ns : 0; }
+    // 初期剰余の費用を入れた B* = E/(D + I/S)
+    [[nodiscard]] double B_star_corr() const { return corrected_cutoff(E_ns, D_ns, I_ns, bits); }
 };
 
 // E と D をその場で測る。E = 乱数の k bit 奇数 samples 個での底 2 の MR の時間の中央値、D = L1 の内側のループの
@@ -149,8 +199,35 @@ inline EDCalibration calibrate_E_D(std::uint64_t bits, gmp_randstate_t rs, int s
         do_not_optimize(zeros);
         d_min = std::min(d_min, sw.elapsed_ns());
     }
-    mpz_clear(n);
     c.D_ns = d_min / static_cast<double>(offsets * ps.size());
+
+    // I：上界を E/D にした L1 の生成器で、k bit の開始点 7 個の init の時間の中央値を 9 回測り、最小値を素数の個数で割る
+    const double b0 = std::clamp(c.E_ns / c.D_ns, 11.0, static_cast<double>(max_table_prime()));
+    const auto B_I = static_cast<std::uint64_t>(b0);
+    std::size_t np = 0;
+    for (std::uint64_t p : odd_primes_table()) {
+        if (p > B_I) break;
+        if (p >= 11) ++np;
+    }
+    if (np > 0) {
+        HybridL0L1Generator gen(B_I, true);
+        double i_min = 1e300;
+        for (int round = 0; round < 9; ++round) {
+            std::vector<double> t;
+            for (int i = 0; i < 7 + 1; ++i) {
+                mpz_urandomb(n, rs, static_cast<mp_bitcnt_t>(bits));
+                mpz_setbit(n, static_cast<mp_bitcnt_t>(bits - 1));
+                Stopwatch sw;
+                gen.init(n);
+                const double el = sw.elapsed_ns();
+                if (i >= 1) t.push_back(el);  // 最初の 1 回はウォームアップ
+            }
+            std::sort(t.begin(), t.end());
+            i_min = std::min(i_min, t[t.size() / 2]);
+        }
+        c.I_ns = i_min / static_cast<double>(np);
+    }
+    mpz_clear(n);
     return c;
 }
 

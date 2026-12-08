@@ -19,7 +19,9 @@
 //        理論値 B*（grid = B_star）と、B* が 10000 を超える場合の確認点（grid = extended：3×10^4, 10^5, 3×10^5,
 //        999,983。B* が 3×10^5 を超える場合はさらに 1,999,993 と素数表の上限 3,999,971）を加える。
 //        B と B* は素数表の上限 3,999,971 で頭打ちにする（clamp_bound）。
-//        E（底 2 の MR 1 回）と D（単精度の剰余チェック 1 回）はその場で測る。
+//        E（底 2 の MR 1 回）と D（単精度の剰余チェック 1 回）はその場で測る。初期剰余の費用 I（L1 の素数 1 個・探索 1 回
+//        あたり）も測り、補正した理論値 B*_corr = E/(D + I/S)（grid = B_star_corr）も格子に加える。CSV の I_ns と
+//        B_star_corr にその値を記録する（B_star_theory は従来どおり E/D）。
 //        T_model = L2 呼び出し回数 · E + L1 のチェック回数 · D（L0 と最後の素数のリュカ検定を除く簡単なモデル）
 //        さらに B ≥ 11 の行で T = c + E·L2 + D·(L1 チェック) を相対誤差の重み付き最小二乗（重み 1/T²）で当てはめ、
 //        その場の E_fit / D_fit（D_fit は初期剰余の計算の償却分を含む実効値）と B*_fit = E_fit / D_fit、それぞれの
@@ -488,6 +490,8 @@ void experiment_B(Ctx& ctx, const std::filesystem::path& out) {
                         "E_ns",
                         "D_ns",
                         "B_star_theory",
+                        "I_ns",
+                        "B_star_corr",
                         "T_total_ms",
                         "T_us_per_search",
                         "T_rel_to_opt",
@@ -522,6 +526,7 @@ void experiment_B(Ctx& ctx, const std::filesystem::path& out) {
         std::vector<std::pair<std::uint64_t, std::string>> grid;
         for (auto b : spec) grid.emplace_back(b, "spec");
         grid.emplace_back(Bstar, "B_star");
+        grid.emplace_back(clamp_bound(cal.B_star_corr()), "B_star_corr");
         if (cal.B_star() > 10000) {
             std::vector<std::uint64_t> ext = ctx.quick ? std::vector<std::uint64_t>{100000}
                                                        : std::vector<std::uint64_t>{30000, 100000, 300000, 999983};
@@ -592,15 +597,18 @@ void experiment_B(Ctx& ctx, const std::filesystem::path& out) {
                 }
             }
         }
+        const double B_corr = cal.B_star_corr();
         std::printf("  k=%-4lu starts=%-3zu trials=%d  E=%.0f ns D=%.2f ns  B*=E/D=%.0f  B_opt(measured)=%llu  B_opt(model)=%llu\n"
+                    "         init: I=%.2f ns/prime  S(B*_corr)=%.1f  I/S=%.3f ns  B*_corr=E/(D+I/S)=%.0f\n"
                     "         fit (weighted 1/T^2): E=%.0f±%.0f ns D_eff=%.3f±%.3f ns  B*_fit=%.0f±%.0f  R^2=%.4f  %s\n",
                     k, n, trials, cal.E_ns, cal.D_ns, cal.B_star(), (unsigned long long)rows[opt].B,
-                    (unsigned long long)rows[opt_model].B, E_fit, E_se, D_fit, D_se, B_fit, B_se, r2,
+                    (unsigned long long)rows[opt_model].B, cal.I_ns, l1_survivors_per_search(k, B_corr),
+                    cal.I_ns / l1_survivors_per_search(k, B_corr), B_corr, E_fit, E_se, D_fit, D_se, B_fit, B_se, r2,
                     fit_ok ? "ok" : "** B*_fit not determined (SE > 25% or D_fit <= 0) **");
         for (std::size_t i = 0; i < rows.size(); ++i) {
             const RowB& r = rows[i];
             csv.write_row(k, r.B, r.grid, r.l0, r.l1_primes, n, r.r.trials, fx(cal.E_ns, 1), fx(cal.D_ns, 3), fx(cal.B_star(), 1),
-                          fx(r.r.total_ns / 1e6, 4), fx(r.r.total_ns / dn / 1e3, 3), fx(r.r.total_ns / rows[opt].r.total_ns, 4),
+                          fx(cal.I_ns, 3), fx(B_corr, 1), fx(r.r.total_ns / 1e6, 4), fx(r.r.total_ns / dn / 1e3, 3), fx(r.r.total_ns / rows[opt].r.total_ns, 4),
                           fx(static_cast<double>(r.r.l2_calls) / dn, 3), fx(static_cast<double>(r.r.examined) / dn, 3),
                           fx(static_cast<double>(r.r.l1_checks) / dn, 3), fx(r.model_ns / dn / 1e3, 3), rows[opt].B,
                           rows[opt_model].B, fx(E_fit, 1), fx(D_fit, 3), fx(B_fit, 1), fx(r2, 5), fx(E_se, 1), fx(D_se, 4),
