@@ -16,6 +16,9 @@
 //   7. 上界の掃引の当てはめ（common/fit.hpp）：雑音のないデータで係数を復元し、重みを定数倍しても（1/T² のような
 //      10^-17 程度の重みでも）結果が変わらないこと、等重みの単回帰で傾きの標準誤差が教科書の式と一致すること、
 //      デルタ法の標準誤差、点が足りない・列が共線のときに ok = false を返すこと
+//   8. 素数表の上限 4×10^6（L1 の上界 B の上限）：表の個数・最後の素数・π(10^6)・π(2×10^6) が既知の値と一致し、
+//      表が試し割りと一致すること。clamp_bound の上限が表の最後の素数であること。B を表の上限にした生成器が
+//      表の上限の前後（篩の素数 p 自身を含む）と 256bit の乱数の開始点で「start 以上の最小の素数」を返すこと
 //
 //   ./test_audit_regression [--quick] [--seed=S]
 
@@ -24,6 +27,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <functional>
 #include <random>
 #include <string>
 #include <vector>
@@ -514,6 +518,92 @@ int main(int argc, char** argv) {
                           !weighted_least_squares(Xc, yc, {1, 1, 1, 1}).ok &&
                           !weighted_least_squares(Xs, ys, std::vector<double>(8, 0.0)).ok;
         report("7e. too few points, collinear columns and non-positive weights are rejected (ok = false)", ok_e, "");
+    }
+
+    // =====================================================================
+    // 8. 素数表の上限 4×10^6
+    // =====================================================================
+    {
+        // 8a. 表そのもの（π(4×10^6) = 283,146、π(10^6) = 78,498、π(2×10^6) = 148,933。表は 2 を含まない）
+        const std::vector<std::uint64_t>& t = odd_primes_table();
+        const auto count_le = [&](std::uint64_t x) {
+            return static_cast<std::size_t>(std::upper_bound(t.begin(), t.end(), x) - t.begin());
+        };
+        const auto is_prime_td = [](std::uint64_t n) {
+            if (n < 2) return false;
+            for (std::uint64_t d = 2; d * d <= n; ++d)
+                if (n % d == 0) return false;
+            return true;
+        };
+        std::size_t bad_td = 0, checked = 0;
+        // 表の先頭・2×10^6 の前後・表の上限の前後は全数、それ以外は乱数で試し割りと照合する
+        auto chk = [&](std::uint64_t n) {
+            ++checked;
+            const bool in_t = n % 2 == 1 && std::binary_search(t.begin(), t.end(), n);
+            bad_td += in_t != (n % 2 == 1 && is_prime_td(n));
+        };
+        for (std::uint64_t n = 0; n <= 20000; ++n) chk(n);
+        for (std::uint64_t n = 1990000; n <= 2010000; ++n) chk(n);
+        for (std::uint64_t n = 3980000; n <= kOddPrimesLimit; ++n) chk(n);
+        for (int i = 0; i < (quick ? 20000 : 200000); ++i) chk(g() % (kOddPrimesLimit + 1));
+        const bool ok_a = t.size() == 283145 && t.front() == 3 && t.back() == 3999971 && max_table_prime() == 3999971 &&
+                          count_le(1000000) == 78497 && count_le(2000000) == 148932 &&
+                          std::adjacent_find(t.begin(), t.end(), std::greater_equal<>()) == t.end() && bad_td == 0;
+        report("8a. odd prime table up to 4e6: 283,145 primes, last 3,999,971, pi(1e6) and pi(2e6) match, agrees with trial division",
+               ok_a,
+               fmt("size=%zu last=%llu pi(1e6)-1=%zu pi(2e6)-1=%zu, %zu numbers vs trial division, wrong=%zu", t.size(),
+                   (unsigned long long)t.back(), count_le(1000000), count_le(2000000), checked, bad_td));
+
+        // 8b. clamp_bound の範囲は [11, 表の最後の素数]
+        const bool ok_b = clamp_bound(0.0) == 11 && clamp_bound(1.5e6) == 1500000 && clamp_bound(3999971.0) == 3999971 &&
+                          clamp_bound(1e12) == 3999971;
+        report("8b. clamp_bound clamps to [11, 3,999,971] (was [11, 999,983])", ok_b,
+               fmt("clamp(0)=%llu clamp(1.5e6)=%llu clamp(1e12)=%llu", (unsigned long long)clamp_bound(0.0),
+                   (unsigned long long)clamp_bound(1.5e6), (unsigned long long)clamp_bound(1e12)));
+
+        // 8c. B を表の上限（と 2×10^6）にした生成器
+        const std::uint64_t Bmax = max_table_prime();
+        HybridL0L1Generator hmax(Bmax, true), h2m(1999993, true);
+        IncrementalSieveOpenSSL omax(Bmax);
+        mpz_t start, out, expect;
+        mpz_inits(start, out, expect, nullptr);
+        std::uint64_t searches = 0, bad = 0;
+        std::string first;
+        auto one = [&](auto& gen, const char* name, const char* where) {
+            ++searches;
+            if (!next_prime_ok(gen, out, start, expect)) {
+                ++bad;
+                if (first.empty()) first = fmt(" first: %s at %s", name, where);
+            }
+        };
+        auto run3 = [&](const char* where) {
+            if (mpz_cmp_ui(start, 2) <= 0) mpz_set_ui(expect, 2);
+            else {
+                mpz_sub_ui(expect, start, 1);
+                mpz_nextprime(expect, expect);
+            }
+            one(hmax, "hybrid(B=3999971)", where), one(h2m, "hybrid(B=1999993)", where), one(omax, "openssl(B=3999971)", where);
+        };
+        const bool ok_bounds = hmax.bound() == Bmax && h2m.bound() == 1999993;
+        // 小さい開始点（篩の素数 p 自身を落とさないか）、2×10^6 と表の上限の前後
+        for (unsigned long s0 = 0; s0 <= 200; ++s0) mpz_set_ui(start, s0), run3("small start");
+        for (unsigned long s0 = 1999900; s0 <= 2000100; s0 += 3) mpz_set_ui(start, s0), run3("near 2e6");
+        for (unsigned long s0 = 3999900; s0 <= 4000100; ++s0) mpz_set_ui(start, s0), run3("near 4e6");
+        // 256bit の乱数の開始点
+        gmp_randstate_t rs8;
+        gmp_randinit_mt(rs8);
+        gmp_randseed_ui(rs8, static_cast<unsigned long>(cfg.seed + 8));
+        for (int i = 0; i < (quick ? 10 : 50); ++i) {
+            mpz_urandomb(start, rs8, 256);
+            mpz_setbit(start, 255);
+            run3("256-bit start");
+        }
+        gmp_randclear(rs8);
+        mpz_clears(start, out, expect, nullptr);
+        report("8c. generators with B = 1,999,993 and B = 3,999,971 return the smallest prime >= start (FN = 0)",
+               bad == 0 && ok_bounds,
+               fmt("%llu searches (start 0..200, around 2e6 and 4e6, random 256-bit), wrong=%llu, bound()=%llu%s",
+                   (unsigned long long)searches, (unsigned long long)bad, (unsigned long long)hmax.bound(), first.c_str()));
     }
 
     std::printf("\n%s (%d failure(s), %.1f s)\n", g_failures ? "FAILED" : "ALL PASSED", g_failures, total.elapsed_s());

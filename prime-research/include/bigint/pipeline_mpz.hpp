@@ -99,7 +99,7 @@ inline std::uint64_t openssl_trial_division_count(std::uint64_t bits) {
 // 素数表（2, 3, 5, …）の先頭 T 個の最後の素数
 inline std::uint64_t openssl_bound_for_bits(std::uint64_t bits) {
     const std::uint64_t T = openssl_trial_division_count(bits);
-    return odd_primes_1e6()[static_cast<std::size_t>(T - 2)];  // 奇素数の T − 1 番目
+    return odd_primes_table()[static_cast<std::size_t>(T - 2)];  // 奇素数の T − 1 番目
 }
 
 struct EDCalibration {
@@ -121,7 +121,7 @@ inline EDCalibration calibrate_E_D(std::uint64_t bits, gmp_randstate_t rs, int s
     mpz_init(n);
     // D の準備：11..2000 の素数と 2^14 個のオフセットで、早期終了なしに数える
     std::vector<std::uint64_t> ps, mods;
-    for (std::uint64_t p : odd_primes_1e6()) {
+    for (std::uint64_t p : odd_primes_table()) {
         if (p > 2000) break;
         if (p >= 11) ps.push_back(p);
     }
@@ -154,7 +154,10 @@ inline EDCalibration calibrate_E_D(std::uint64_t bits, gmp_randstate_t rs, int s
     return c;
 }
 
-inline std::uint64_t clamp_bound(double b) { return static_cast<std::uint64_t>(std::clamp(b, 11.0, 999983.0)); }
+// L1 の上界を [11, 素数表の最後の素数] に収める
+inline std::uint64_t clamp_bound(double b) {
+    return static_cast<std::uint64_t>(std::clamp(b, 11.0, static_cast<double>(max_table_prime())));
+}
 
 // ===========================================================================
 // プロファイル付きの探索
