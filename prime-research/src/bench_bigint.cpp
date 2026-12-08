@@ -19,8 +19,10 @@
 //        理論値 B*（grid = B_star）と、B* が 10000 を超える場合の確認点（grid = extended）を加える。
 //        E（底 2 の MR 1 回）と D（単精度の剰余チェック 1 回）はその場で測る。
 //        T_model = L2 呼び出し回数 · E + L1 のチェック回数 · D（L0 と最後の素数のリュカ検定を除く簡単なモデル）
-//        さらに B ≥ 11 の行で T = c + E·L2 + D·(L1 チェック) を最小二乗で当てはめ、その場の E_fit / D_fit
-//        （D_fit は初期剰余の計算の償却分を含む実効値）と B*_fit = E_fit / D_fit を記録する（成り立たなければ −1）
+//        さらに B ≥ 11 の行で T = c + E·L2 + D·(L1 チェック) を相対誤差の重み付き最小二乗（重み 1/T²）で当てはめ、
+//        その場の E_fit / D_fit（D_fit は初期剰余の計算の償却分を含む実効値）と B*_fit = E_fit / D_fit、それぞれの
+//        標準誤差（B*_fit はデルタ法）を記録する。fit_ok = 1 は E_fit, D_fit > 0 かつ B*_fit の標準誤差が B*_fit の
+//        25% 以下のとき。0 のときの B*_fit は参考値（E_fit か D_fit が 0 以下なら −1）
 //
 //   3-C  bigint_crosslayer_breakdown.csv
 //        k ∈ {128, …, 2048} の確定素数 1,000 個（Pocklington の定理で素数性を証明したもの。64bit 以下の段は
@@ -29,7 +31,9 @@
 //
 //   ./bench_bigint [--quick] [--part A|B|C|all] [--outdir results] [--trials N] [--bits 128,256] [--seed S]
 //     --quick  : 開始点・素数の数を減らす（数十秒以内）。既定の出力先は results/quick
-//     --trials : 3-A / 3-B の繰り返し回数（既定は k ≤ 256 で 5、512 で 3、1024 で 2（--quick では 1）、2048 で 1）。
+//     --trials : 3-A / 3-B の繰り返し回数（既定は k ≤ 256 で 5、512 で 3、1024 で 2（--quick では 1）、2048 で 1。
+//                ただし 3-B の 2048bit は 3（--quick では 1）。L1 の項が探索時間の 1 割ほどしかなく、1 回だけでは
+//                一時的な遅れで D_fit が決まらないため）。
 //                1 回の試行で全方式（3-B では全ての B）を順番をずらしながら交互に測り、開始点ごとに trials 回の
 //                最小値をとった和を総時間とする（共有環境で数十 ms 続く一時的な遅れを除くため）
 //
@@ -55,6 +59,7 @@
 #include "bigint/pipeline_mpz.hpp"
 #include "bigint/prefilters_mpz.hpp"
 #include "common/csv_writer.hpp"
+#include "common/fit.hpp"
 #include "common/timer.hpp"
 #include "common/types.hpp"
 #include "u64/miller_rabin64.hpp"
@@ -311,6 +316,13 @@ struct Ctx {
         if (k <= 512) return 3;
         return quick || k > 1024 ? 1 : 2;
     }
+    // 3-B（上界の掃引）の繰り返し回数。2048bit では L1 の項が探索時間の 1 割ほどしかなく、開始点 16 個を 1 回測る
+    // だけでは一時的な遅れ（数 %）に埋もれて D_fit が決まらない（共有 Xeon で残差 4.8% → 3 回の最小値で 1.4%）
+    [[nodiscard]] int sweep_trials_for(unsigned long k) const {
+        if (trials_override > 0) return trials_override;
+        if (!quick && k >= 2048) return 3;
+        return trials_for(k);
+    }
     const EDCalibration& calibration(unsigned long k) {
         auto it = cal.find(k);
         if (it != cal.end()) return it->second;
@@ -463,39 +475,6 @@ struct RowB {
     double model_ns = 0;
 };
 
-// 最小二乗法 y ≈ X β（列ごとに最大値で正規化してから正規方程式をガウスの消去法で解く）。解けなければ空
-std::vector<double> least_squares(const std::vector<std::vector<double>>& X, const std::vector<double>& y) {
-    const std::size_t m = X.size(), p = m ? X[0].size() : 0;
-    if (m < p + 1 || p == 0) return {};
-    std::vector<double> scale(p, 0.0);
-    for (const auto& row : X)
-        for (std::size_t j = 0; j < p; ++j) scale[j] = std::max(scale[j], std::fabs(row[j]));
-    for (double& v : scale)
-        if (v == 0) return {};
-    std::vector<std::vector<double>> A(p, std::vector<double>(p + 1, 0.0));
-    for (std::size_t r = 0; r < m; ++r)
-        for (std::size_t i = 0; i < p; ++i) {
-            const double xi = X[r][i] / scale[i];
-            for (std::size_t j = 0; j < p; ++j) A[i][j] += xi * X[r][j] / scale[j];
-            A[i][p] += xi * y[r];
-        }
-    for (std::size_t c = 0; c < p; ++c) {
-        std::size_t piv = c;
-        for (std::size_t r = c + 1; r < p; ++r)
-            if (std::fabs(A[r][c]) > std::fabs(A[piv][c])) piv = r;
-        if (std::fabs(A[piv][c]) < 1e-12) return {};
-        std::swap(A[c], A[piv]);
-        for (std::size_t r = 0; r < p; ++r) {
-            if (r == c) continue;
-            const double f = A[r][c] / A[c][c];
-            for (std::size_t j = c; j <= p; ++j) A[r][j] -= f * A[c][j];
-        }
-    }
-    std::vector<double> beta(p);
-    for (std::size_t i = 0; i < p; ++i) beta[i] = A[i][p] / A[i][i] / scale[i];
-    return beta;
-}
-
 void experiment_B(Ctx& ctx, const std::filesystem::path& out) {
     CsvWriter csv(out, {"k",
                         "B",
@@ -520,6 +499,10 @@ void experiment_B(Ctx& ctx, const std::filesystem::path& out) {
                         "D_fit_ns",
                         "B_star_fit",
                         "fit_r2",
+                        "E_fit_se_ns",
+                        "D_fit_se_ns",
+                        "B_star_fit_se",
+                        "fit_ok",
                         "is_opt",
                         "agrees"});
     std::printf("\n=== 3-B cutoff sweep -> %s\n", out.string().c_str());
@@ -528,7 +511,7 @@ void experiment_B(Ctx& ctx, const std::filesystem::path& out) {
         if (!ctx.want(k)) continue;
         const std::size_t n = ctx.quick ? (k == 128 ? 40 : k == 256 ? 20 : k == 512 ? 8 : k == 1024 ? 3 : 1)
                                         : (k <= 256 ? 200 : k == 512 ? 100 : k == 1024 ? 40 : 16);
-        const int trials = ctx.trials_for(k);
+        const int trials = ctx.sweep_trials_for(k);
         Stopwatch sw_k;
         const StartSet s(k, n, ctx.seed * 1000033 + k);
         const EDCalibration& cal = ctx.calibration(k);
@@ -576,42 +559,44 @@ void experiment_B(Ctx& ctx, const std::filesystem::path& out) {
         const double dn = static_cast<double>(n);
         // その場の当てはめ：L0 が同じ B ≥ 11 の行で、1 回の探索時間 = c + E·(L2 呼び出し) + D·(L1 チェック)。
         // D_fit は初期剰余の計算（L1 の素数の個数に比例し、チェック回数とほぼ共線）の償却分も含む実効値。
-        // E_fit / D_fit をマイクロベンチの E / D と照合する
-        double E_fit = 0, D_fit = 0, r2 = 0;
+        // 揺らぎは時間に比例するので相対誤差で重み付けする（重みなしでは B の小さい、時間の長い点が当てはめを支配する）。
+        // B*_fit の標準誤差が 25% を超えるときは決まらないとみなす（fit_ok = 0）
+        constexpr double kFitRelSeMax = 0.25;
+        double E_fit = 0, D_fit = 0, E_se = 0, D_se = 0, r2 = 0, B_fit = -1.0, B_se = -1.0;
+        bool fit_ok = false;
         {
             std::vector<std::vector<double>> X;
-            std::vector<double> y;
+            std::vector<double> y, w;
             for (const RowB& r : rows) {
                 if (r.B < 11) continue;
+                const double t = r.r.total_ns / dn;
                 X.push_back({1.0, static_cast<double>(r.r.l2_calls) / dn, static_cast<double>(r.r.l1_checks) / dn});
-                y.push_back(r.r.total_ns / dn);
+                y.push_back(t);
+                w.push_back(1.0 / (t * t));
             }
-            const std::vector<double> beta = least_squares(X, y);
-            if (!beta.empty()) {
-                E_fit = beta[1], D_fit = beta[2];
-                double ybar = std::accumulate(y.begin(), y.end(), 0.0) / static_cast<double>(y.size()), ss_res = 0, ss_tot = 0;
-                for (std::size_t i = 0; i < y.size(); ++i) {
-                    double pred = 0;
-                    for (std::size_t j = 0; j < beta.size(); ++j) pred += beta[j] * X[i][j];
-                    ss_res += (y[i] - pred) * (y[i] - pred);
-                    ss_tot += (y[i] - ybar) * (y[i] - ybar);
+            const LsqFit fit = weighted_least_squares(X, y, w);
+            if (fit.ok) {
+                E_fit = fit.beta[1], D_fit = fit.beta[2], E_se = fit.se(1), D_se = fit.se(2), r2 = fit.r2;
+                if (E_fit > 0 && D_fit > 0) {
+                    const RatioEstimate q = ratio_with_se(E_fit, D_fit, fit.cov[1][1], fit.cov[2][2], fit.cov[1][2]);
+                    B_fit = q.value, B_se = q.se;
+                    fit_ok = B_se <= kFitRelSeMax * B_fit;
                 }
-                r2 = ss_tot > 0 ? 1.0 - ss_res / ss_tot : 0.0;
             }
         }
-        const double B_fit = E_fit > 0 && D_fit > 0 ? E_fit / D_fit : -1.0;  // 当てはめが成り立たなければ −1
         std::printf("  k=%-4lu starts=%-3zu trials=%d  E=%.0f ns D=%.2f ns  B*=E/D=%.0f  B_opt(measured)=%llu  B_opt(model)=%llu\n"
-                    "         fit: E=%.0f ns D_eff=%.2f ns  B*_fit=%.0f  R^2=%.4f\n",
+                    "         fit (weighted 1/T^2): E=%.0f±%.0f ns D_eff=%.3f±%.3f ns  B*_fit=%.0f±%.0f  R^2=%.4f  %s\n",
                     k, n, trials, cal.E_ns, cal.D_ns, cal.B_star(), (unsigned long long)rows[opt].B,
-                    (unsigned long long)rows[opt_model].B, E_fit, D_fit, B_fit, r2);
+                    (unsigned long long)rows[opt_model].B, E_fit, E_se, D_fit, D_se, B_fit, B_se, r2,
+                    fit_ok ? "ok" : "** B*_fit not determined (SE > 25% or D_fit <= 0) **");
         for (std::size_t i = 0; i < rows.size(); ++i) {
             const RowB& r = rows[i];
             csv.write_row(k, r.B, r.grid, r.l0, r.l1_primes, n, r.r.trials, fx(cal.E_ns, 1), fx(cal.D_ns, 3), fx(cal.B_star(), 1),
                           fx(r.r.total_ns / 1e6, 4), fx(r.r.total_ns / dn / 1e3, 3), fx(r.r.total_ns / rows[opt].r.total_ns, 4),
                           fx(static_cast<double>(r.r.l2_calls) / dn, 3), fx(static_cast<double>(r.r.examined) / dn, 3),
                           fx(static_cast<double>(r.r.l1_checks) / dn, 3), fx(r.model_ns / dn / 1e3, 3), rows[opt].B,
-                          rows[opt_model].B, fx(E_fit, 1), fx(D_fit, 3), fx(B_fit, 1), fx(r2, 5), i == opt ? 1 : 0,
-                          r.r.agrees ? 1 : 0);
+                          rows[opt_model].B, fx(E_fit, 1), fx(D_fit, 3), fx(B_fit, 1), fx(r2, 5), fx(E_se, 1), fx(D_se, 4),
+                          fx(B_se, 1), fit_ok ? 1 : 0, i == opt ? 1 : 0, r.r.agrees ? 1 : 0);
             std::printf("    B=%-7llu %-8s T/search=%11.3f us (x%.3f)  L2/search=%7.2f  model=%11.3f us%s\n", (unsigned long long)r.B,
                         r.grid.c_str(), r.r.total_ns / dn / 1e3, r.r.total_ns / rows[opt].r.total_ns,
                         static_cast<double>(r.r.l2_calls) / dn, r.model_ns / dn / 1e3, r.r.agrees ? "" : "  ** MISMATCH **");

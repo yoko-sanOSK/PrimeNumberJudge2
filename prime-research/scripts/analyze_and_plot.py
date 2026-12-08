@@ -8,7 +8,7 @@
     nibble_entropy.csv, bench_u64.csv, bigint_nextprime_comparison.csv, bigint_cutoff_sweep.csv,
     bigint_crosslayer_breakdown.csv, decimal_screening.csv
 出力
-  <results-dir>/figures/fig1〜fig6_*.pdf と <results-dir>/tables/tab1〜tab4_*.tex
+  <results-dir>/figures/fig1〜fig6_*.pdf と <results-dir>/tables/tab1〜tab5_*.tex
   （full の結果なら results/figures/ と results/tables/。quick の結果は results/quick/ の下に出し、
    論文用の図表を上書きしない）。--fig-dir / --tab-dir で変更できる。
 
@@ -542,6 +542,95 @@ def power_fit(x: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
     return float(res.slope), float(math.exp(res.intercept)), float(res.rvalue ** 2)
 
 
+FIT_REL_SE_MAX = 0.25  # B*_fit の標準誤差がこれを超えたら「決まらない」とみなす（bench_bigint の fit_ok と同じ基準）
+
+
+def _wls(X: np.ndarray, y: np.ndarray, w: np.ndarray) -> tuple[np.ndarray, np.ndarray, float, np.ndarray]:
+    """重み付き最小二乗（include/common/fit.hpp と同じ式）。係数・共分散 σ̂²(XᵀWX)⁻¹・重み付き R²・残差を返す"""
+    w = w / w.mean()
+    sw = np.sqrt(w)
+    beta, *_ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
+    r = y - X @ beta
+    m, p = X.shape
+    s2 = float(np.sum(w * r ** 2) / (m - p))
+    cov = s2 * np.linalg.inv((X * w[:, None]).T @ X)
+    ybar = float(np.sum(w * y) / np.sum(w))
+    r2 = 1.0 - float(np.sum(w * r ** 2) / np.sum(w * (y - ybar) ** 2))
+    return beta, cov, r2, r
+
+
+def _ratio_se(a: float, b: float, va: float, vb: float, cab: float) -> tuple[float, float]:
+    """a / b とデルタ法による標準誤差"""
+    v = va / b ** 2 - 2.0 * a * cab / b ** 3 + a * a * vb / b ** 4
+    return a / b, math.sqrt(max(v, 0.0))
+
+
+def cutoff_fits(cut: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, float]]:
+    """上界の掃引（実験 3-B）の当てはめを CSV の行から計算し直す（当てはめの列がない古い CSV でも同じ結果になる）。
+
+    (1) ビット長ごと：T = c + E·(L2 呼出) + D·(L1 チェック) を相対誤差の重み 1/T² で当てはめ、B*_fit = E/D と
+        デルタ法の標準誤差を求める。標準誤差が B*_fit の FIT_REL_SE_MAX を超えるか E, D ≤ 0 なら fit_ok = False
+    (2) 共通 D：全ビット長の行を c_k + E_k·(L2 呼出) + D·(L1 チェック) で同時に当てはめる。D は 1 チェックあたりの
+        実効的な費用（単精度の剰余 1 回 + 初期剰余の償却分）で、ビット長によらないので共通にする。2048bit のように
+        L1 の項が探索時間の 1 割ほどしかないビット長でも、D を他のビット長から借りて B* = E_k / D が決まる。
+        1 段目（重み 1/T²）の残差からビット長ごとの相対的な揺らぎ σ_k を求め、2 段目は重み 1/(σ_k T)² で当てはめ
+        直す（揺らぎの大きいビット長の影響を下げる 2 段階の一般化最小二乗）
+    返り値：ビット長ごとの DataFrame（k, E_D, B_opt, E_fit, D_fit, B_fit, B_fit_se, fit_ok, fit_r2, E_pool, B_pool,
+            B_pool_se, rel_sd）と、共通 D の dict（D, D_se, r2。当てはめられなければ空）
+    """
+    d = cut[cut.B >= 11]
+    ks = sorted(int(k) for k in d.k.unique())
+    recs: list[dict[str, Any]] = []
+    for k in ks:
+        g = d[d.k == k]
+        opt = cut[(cut.k == k) & (cut.is_opt == 1)]
+        rec: dict[str, Any] = {"k": k, "E_D": float(g.B_star_theory.iloc[0]), "D_cal": float(g.D_ns.iloc[0]),
+                               "B_opt": float(opt.B.iloc[0]) if not opt.empty else float("nan"),
+                               "E_fit": float("nan"), "D_fit": float("nan"), "fit_r2": float("nan"),
+                               "B_fit": float("nan"), "B_fit_se": float("nan"), "fit_ok": False}
+        y = g.T_us_per_search.to_numpy(dtype=float) * 1e3
+        X = np.column_stack([np.ones(len(g)), g.l2_calls_per_search.to_numpy(dtype=float),
+                             g.l1_checks_per_search.to_numpy(dtype=float)])
+        if len(g) > X.shape[1]:
+            beta, cov, r2, _ = _wls(X, y, 1.0 / y ** 2)
+            rec.update(E_fit=float(beta[1]), D_fit=float(beta[2]), fit_r2=r2)
+            if beta[1] > 0 and beta[2] > 0:
+                b, se = _ratio_se(beta[1], beta[2], cov[1, 1], cov[2, 2], cov[1, 2])
+                rec.update(B_fit=b, B_fit_se=se, fit_ok=bool(se <= FIT_REL_SE_MAX * b))
+        recs.append(rec)
+    fits = pd.DataFrame(recs)
+    pooled: dict[str, float] = {}
+    K = len(ks)
+    if K >= 2 and len(d) > 2 * K + 1:
+        y = d.T_us_per_search.to_numpy(dtype=float) * 1e3
+        kk = d.k.to_numpy(dtype=int)
+        l2 = d.l2_calls_per_search.to_numpy(dtype=float)
+        X = np.zeros((len(d), 2 * K + 1))
+        for j, k in enumerate(ks):
+            m = kk == k
+            X[m, j] = 1.0
+            X[m, K + j] = l2[m]
+        X[:, -1] = d.l1_checks_per_search.to_numpy(dtype=float)
+        _, _, _, r = _wls(X, y, 1.0 / y ** 2)
+        rel = r / y
+        sd = {k: math.sqrt(float(np.sum(rel[kk == k] ** 2)) / max(int(np.sum(kk == k)) - 2, 1)) for k in ks}
+        beta, cov, r2, _ = _wls(X, y, 1.0 / (np.array([sd[k] for k in kk]) ** 2 * y ** 2))
+        D = float(beta[-1])
+        pooled = {"D": D, "D_se": math.sqrt(float(cov[-1, -1])), "r2": r2}
+        e_pool, b_pool, b_pool_se = [], [], []
+        for j in range(K):
+            e_pool.append(float(beta[K + j]))
+            if D > 0:
+                b, se = _ratio_se(beta[K + j], D, cov[K + j, K + j], cov[-1, -1], cov[K + j, -1])
+            else:
+                b, se = float("nan"), float("nan")
+            b_pool.append(b)
+            b_pool_se.append(se)
+        fits["E_pool"], fits["B_pool"], fits["B_pool_se"] = e_pool, b_pool, b_pool_se
+        fits["rel_sd"] = [sd[k] for k in ks]
+    return fits, pooled
+
+
 def fig4(cut: pd.DataFrame, npd: pd.DataFrame | None, out: Path, prov: str) -> None:
     ks = sorted(int(k) for k in cut.k.unique())
     fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(FULL_WIDTH, 3.0), gridspec_kw={"width_ratios": [1.35, 1]})
@@ -569,16 +658,22 @@ def fig4(cut: pd.DataFrame, npd: pd.DataFrame | None, out: Path, prov: str) -> N
     ax_a.legend(h + extra, l + [e.get_label() for e in extra], fontsize=6.4, loc="upper center", ncol=2,
                 handlelength=2.2)
 
-    # (b) ビット長に対する B*、B_opt、当てはめ
-    per_k = cut.groupby("k").first().reset_index().sort_values("k")
-    bopt = cut[cut.is_opt == 1].groupby("k").B.first().reindex(per_k.k).to_numpy(dtype=float)
-    kk = per_k.k.to_numpy(dtype=float)
-    bstar = per_k.B_star_theory.to_numpy(dtype=float)
-    bfit = per_k.B_star_fit.to_numpy(dtype=float)
+    # (b) ビット長に対する B*、B_opt、当てはめ（当てはめは CSV の行から計算し直す：cutoff_fits）
+    fits, pooled = cutoff_fits(cut)
+    kk = fits.k.to_numpy(dtype=float)
+    bstar = fits.E_D.to_numpy(dtype=float)
+    bopt = fits.B_opt.to_numpy(dtype=float)
     ax_b.plot(kk, bstar, color=OI["black"], marker="o", mfc="white", ls="-", label="理論 $B^* = E/D$")
     ax_b.plot(kk, bopt, color=OI["vermillion"], marker="*", ms=8, ls="none", label="実測 $B_{\\mathrm{opt}}$")
-    ok = bfit > 0
-    ax_b.plot(kk[ok], bfit[ok], color=OI["blue"], marker="^", ls="--", label="その場の当てはめ $E_{\\mathrm{fit}}/D_{\\mathrm{fit}}$")
+    ok = fits.fit_ok.to_numpy(dtype=bool)
+    if ok.any():
+        ax_b.errorbar(kk[ok], fits.B_fit.to_numpy(dtype=float)[ok], yerr=fits.B_fit_se.to_numpy(dtype=float)[ok],
+                      color=OI["blue"], marker="^", ls="none", capsize=2, elinewidth=0.8,
+                      label="当てはめ（$k$ ごと）")
+    if pooled:
+        ax_b.errorbar(kk * 1.06, fits.B_pool.to_numpy(dtype=float), yerr=fits.B_pool_se.to_numpy(dtype=float),
+                      color=OI["green"], marker="D", ms=3.5, ls="--", lw=0.9, capsize=2, elinewidth=0.8,
+                      label=f"共通 $D$（{pooled['D']:.2f} ns）")
     if npd is not None:
         os_b = (npd[npd.method == "openssl_sieve_adaptive+ebpsw"].groupby("k").B.first())
         os_b = os_b[os_b.index.isin(kk)]
@@ -590,6 +685,8 @@ def fig4(cut: pd.DataFrame, npd: pd.DataFrame | None, out: Path, prov: str) -> N
               va="top", fontsize=7)
     log2_k_axis(ax_b, [int(k) for k in kk])
     ax_b.set_yscale("log")
+    ymax = np.nanmax(np.concatenate([bstar, bopt, fits.B_pool.to_numpy(dtype=float) if pooled else bstar]))
+    ax_b.set_ylim(top=ymax * 40)  # 凡例と式の分の余白
     ax_b.set_xlabel("ビット長 $k$")
     ax_b.set_ylabel("上界 $B$")
     ax_b.legend(fontsize=6.0, loc="upper left", bbox_to_anchor=(0.0, 0.88))
@@ -863,6 +960,7 @@ def tab2(u64: pd.DataFrame, out: Path, prov: str) -> None:
 
 def tab3(npd: pd.DataFrame, cut: pd.DataFrame, out: Path, prov: str) -> None:
     ks = sorted(int(k) for k in cut.k.unique() if k in set(npd.k))
+    fits, _ = cutoff_fits(cut)
     cols = [("gmp_nextprime_ref", None), ("openssl_sieve_adaptive+ebpsw", "o"), ("proposal_mod210_only+ebpsw", "p"),
             ("hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer", "h")]
     body = []
@@ -878,8 +976,8 @@ def tab3(npd: pd.DataFrame, cut: pd.DataFrame, out: Path, prov: str) -> None:
         bopt = c[c.is_opt == 1].B
         cells.append(tint(bopt.iloc[0]) if not bopt.empty else "--")
         cells.append(tint(c.B_star_theory.iloc[0]))
-        fit = float(c.B_star_fit.iloc[0])
-        cells.append(tint(fit) if fit > 0 else "--")
+        f = fits[fits.k == k]
+        cells.append(tint(f.B_fit.iloc[0]) if not f.empty and bool(f.fit_ok.iloc[0]) else "--")
         body.append(" & ".join(cells) + r" \\")
     header = [
         r" & \multicolumn{4}{c}{探索時間 [ms/探索]} & \multicolumn{3}{c}{後段の呼出 [回/探索]} & \multicolumn{3}{c}{篩の上界 $B$} \\",
@@ -894,7 +992,7 @@ def tab3(npd: pd.DataFrame, cut: pd.DataFrame, out: Path, prov: str) -> None:
         r"単純置換は法210 のニブル走査のみ + EBPSW，ハイブリッドは L0（法210）+ L1（$B = B^*$）+ EBPSW 層間連携。",
         r"$B_{\mathrm{opt}}$ は上界の掃引（実験 3-B）で探索時間が最小の格子点，$B^{*} = E/D$ は底 2 の MR 1 回の時間 $E$ と"
         r"単精度の剰余チェック 1 回の時間 $D$ の比，$B^{*}_{\mathrm{fit}}$ は掃引の時間を $c + E\cdot(\text{後段呼出}) + D\cdot(\text{チェック数})$ に"
-        r"当てはめた値（当てはめが成り立たない場合は --）。",
+        r"相対誤差の重み付き最小二乗で当てはめた値（標準誤差が 25\% を超えるか当てはめが成り立たない場合は --。表 \ref{tab:cutoff_model} も参照）。",
     ]
     write_table(out, r"64bit 域外での次の素数の探索と最適な篩の上界", "tab:bigint_comparison", "rrrrrrrrrrr", header, body,
                 notes, prov, size=r"\footnotesize")
@@ -939,6 +1037,41 @@ def tab4(dec: pd.DataFrame, out: Path, prov: str) -> None:
         r"$(1-f)\cdot 3/7 + f\cdot(6/9 + 3/9\cdot 3/7)$（$f$ は末尾の桁を書き換える候補の割合）。",
     ]
     write_table(out, r"10 進文字列の基数変換前スクリーニング", "tab:decimal_screening", "rrrrrrrrrr", header, body, notes,
+                prov, size=r"\footnotesize")
+
+
+def tab5(cut: pd.DataFrame, out: Path, prov: str) -> None:
+    fits, pooled = cutoff_fits(cut)
+
+    def pm(v: float, se: float) -> str:
+        if not (math.isfinite(v) and math.isfinite(se)):
+            return "--"
+        return tint(v) + r" {\scriptsize($\pm$" + tint(se) + ")}"
+
+    has_pool = bool(pooled)
+    body = []
+    for _, f in fits.iterrows():
+        cells = [tint(f.k), tint(f.E_D), tint(f.B_opt),
+                 pm(f.B_fit, f.B_fit_se) if f.fit_ok else (r"--" if not math.isfinite(f.B_fit)
+                                                           else r"\textit{" + pm(f.B_fit, f.B_fit_se) + "}"),
+                 tnum(f.D_fit, dec=2) if math.isfinite(f.D_fit) else "--"]
+        if has_pool:
+            cells += [pm(f.B_pool, f.B_pool_se), tnum(f.E_D / f.B_pool, dec=2), tpct(f.rel_sd)]
+        body.append(" & ".join(cells) + r" \\")
+    header = [r"$k$ [bit] & $B^{*} = E/D$ & $B_{\mathrm{opt}}$ & $B^{*}_{\mathrm{fit}}$ & $D_{\mathrm{fit}}$ [ns]"
+              + (r" & $B^{*}$（共通 $D$） & $\dfrac{E/D}{B^{*}(\text{共通 }D)}$ & 揺らぎ [\%]" if has_pool else "") + r" \\"]
+    D_cal = fits.D_cal.to_numpy(dtype=float)
+    notes = [
+        r"$B^{*}_{\mathrm{fit}}$ と $D_{\mathrm{fit}}$ はビット長ごとに掃引の時間を $c + E\cdot(\text{後段呼出}) + D\cdot(\text{チェック数})$ に"
+        r"相対誤差の重み付き最小二乗で当てはめた値。括弧内は標準誤差（$B^{*}$ はデルタ法）。標準誤差が 25\% を超えるもの（決まらない）は斜体，"
+        r"$D_{\mathrm{fit}} \le 0$ なら --。",
+    ]
+    if has_pool:
+        notes.append(
+            r"共通 $D$ は全ビット長の行を $c_k + E_k\cdot(\text{後段呼出}) + D\cdot(\text{チェック数})$ で同時に当てはめた値で，"
+            f"$D$ = {pooled['D']:.3f} $\\pm$ {pooled['D_se']:.3f} ns（較正の $D$ は {D_cal.min():.3f}〜{D_cal.max():.3f} ns）。"
+            r"$B^{*}$（共通 $D$）$= E_k / D$。揺らぎは 1 段目の当てはめの相対残差の標準偏差で，2 段目の重み $1/(\sigma_k T)^2$ に使う。")
+    write_table(out, r"最適な篩の上界のモデルと当てはめ", "tab:cutoff_model", "r" * (8 if has_pool else 5), header, body, notes,
                 prov, size=r"\footnotesize")
 
 
@@ -994,6 +1127,8 @@ def main() -> int:
          lambda: tab3(data["nextprime"], data["cutoff"], tab_dir / "tab3_bigint_comparison.tex", prov)),
         ("tab4", tab_dir / "tab4_decimal_screening.tex", ["decimal"],
          lambda: tab4(data["decimal"], tab_dir / "tab4_decimal_screening.tex", prov)),
+        ("tab5", tab_dir / "tab5_cutoff_model.tex", ["cutoff"],
+         lambda: tab5(data["cutoff"], tab_dir / "tab5_cutoff_model.tex", prov)),
     ]
     failed = []
     for name, path, needs, fn in jobs:
@@ -1016,6 +1151,16 @@ def main() -> int:
         c = data["cutoff"].groupby("k").first()
         a, _, r2 = power_fit(c.index.to_numpy(dtype=float), c.B_star_theory.to_numpy(dtype=float))
         print(f"  B* = E/D grows as k^{a:.2f} (R^2 = {r2:.3f})")
+        fits, pooled = cutoff_fits(data["cutoff"])
+        for _, f in fits.iterrows():
+            line = f"  k={int(f.k):5d}  E/D={f.E_D:11,.0f}  B_opt={f.B_opt:9,.0f}  B*_fit="
+            line += f"{f.B_fit:11,.0f}±{f.B_fit_se:<9,.0f}{'' if f.fit_ok else ' (not determined)'}" if math.isfinite(f.B_fit) \
+                else "        n/a (D_fit <= 0)"
+            if pooled:
+                line += f"  B*(shared D)={f.B_pool:11,.0f}±{f.B_pool_se:,.0f}"
+            print(line)
+        if pooled:
+            print(f"  shared D = {pooled['D']:.3f} ± {pooled['D_se']:.3f} ns")
     print(f"\n{'done' if not failed else 'FAILED: ' + ', '.join(failed)}: figures in {fig_dir}, tables in {tab_dir}")
     return 0 if not failed else 1
 

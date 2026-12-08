@@ -85,7 +85,7 @@ Miller–Rabin（MR）や Enhanced BPSW などの確率的素数判定の**前�
 prime-research/
 ├── CMakeLists.txt
 ├── include/
-│   ├── common/   types.hpp（CrossLayerState・計測用の構造体）, timer.hpp（計時・統計）, csv_writer.hpp
+│   ├── common/   types.hpp（CrossLayerState・計測用の構造体）, timer.hpp（計時・統計）, csv_writer.hpp, fit.hpp（重み付き最小二乗）
 │   ├── u64/      montgomery64.hpp, nibble_mask.hpp（法 30 / 法 210 のマスクと候補生成）, sieve_nibble.hpp,
 │   │             miller_rabin64.hpp, bpsw64.hpp, khashin64.hpp, qft64.hpp
 │   ├── bigint/   prefilters_mpz.hpp（GMP 型 PP53・2^48−1 の畳み込み・OpenSSL 型篩・L0+L1 ハイブリッド）,
@@ -94,7 +94,7 @@ prime-research/
 ├── src/          bench_nibble_entropy.cpp, bench_u64.cpp, bench_bigint.cpp, bench_decimal_str.cpp
 ├── tests/        test_u64_correctness.cpp, test_bigint_correctness.cpp, test_audit_regression.cpp
 ├── scripts/      run_all_benchmarks.py（一括実行）, analyze_and_plot.py（図表の生成）
-└── results/      本番計測の CSV、figures/（PDF の図 6 点）、tables/（booktabs の表 4 点）
+└── results/      本番計測の CSV、figures/（PDF の図 6 点）、tables/（booktabs の表 5 点）
 ```
 
 ### 必要な環境
@@ -153,7 +153,7 @@ python3 scripts/analyze_and_plot.py --results-dir results   # 本番の結果を
 
 - `run_all_benchmarks.py` は、先に 3 本のテストを実行し、1 つでも失敗したらベンチマークを始めずに止まります。
   ベンチマークの間には `--cooldown` 秒（既定 5 秒）待ち、実行環境（CPU・OS・コンパイラ・GMP・git commit・各段の時間）を `env_metadata.json` に記録します。
-- `analyze_and_plot.py` は `figures/` に PDF の図 6 点（フォント埋め込み、カラーユニバーサルデザイン）、`tables/` に booktabs 形式の LaTeX の表 4 点を出力します。
+- `analyze_and_plot.py` は `figures/` に PDF の図 6 点（フォント埋め込み、カラーユニバーサルデザイン）、`tables/` に booktabs 形式の LaTeX の表 5 点を出力します。
 
 ### 主な結果
 
@@ -174,4 +174,5 @@ python3 scripts/analyze_and_plot.py --results-dir results   # 本番の結果を
 
 - **Khashin の $c$**：$(c/n) = -1$ となる最小の**奇素数**（3, 5, 7, …）を使います。$c = -1$ では判定が底 2 のオイラー判定と同値になり 2047 = 23·89 などを素数と誤り、$c = 2$ でも 1015429 = 521·1949 で誤るためです（`test_u64_correctness` で実証）。
 - **計測の公平性**：方式を交互に測って開始点ごとに最小値をとり、共有環境の一時的な遅れを除いています。ベースライン（OpenSSL 型）も提案法と同じ方法で初期剰余を求めます。
+- **最適な上界の当てはめ**：上界の掃引（`bench_bigint --part B`）では、探索時間 $T = c + E\cdot(\text{L2 呼出}) + D\cdot(\text{L1 チェック})$ を相対誤差の重み付き最小二乗（重み $1/T^2$）で当てはめ、$B^*_{\mathrm{fit}} = E_{\mathrm{fit}}/D_{\mathrm{fit}}$ とその標準誤差（デルタ法）を CSV に出します。標準誤差が 25% を超えるときは決まらないとみなします（`fit_ok = 0`）。2048bit は L1 の項が探索時間の 1 割ほどしかないため、掃引を 3 回測って開始点ごとに最小値をとります。`analyze_and_plot.py` は、$D$ を全ビット長で共通にした当てはめ（$B^* = E_k/D$）も計算し、図 4(b) と表 5（`tab5_cutoff_model.tex`）に出します。
 - **64bit 域の本番データ**：`results/bench_u64.csv` は $[11, 10^7]$ のみです。$10^8$ までと $2^{64}$ 近傍のデータは `run_all_benchmarks.py --mode full` で取得してください（論文用の計測は、手元の安定した環境での実行を推奨します）。

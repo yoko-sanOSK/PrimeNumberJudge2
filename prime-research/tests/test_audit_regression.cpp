@@ -13,11 +13,16 @@
 //   6. 10 進スクリーニング：長さ 2〜5 の全ての数字列（先頭の 0 を含む）で FN = 0、n ≥ 10 では gcd(n, 30) = 1 /
 //      gcd(n, 210) = 1 と一致、状態が from_n と一致。DecimalEditScreen の全ての 1 桁書き換え（負の差分を含む）が
 //      書き換えた文字列の判定と一致。長い乱数列とその書き換えで GMP の gcd と一致
+//   7. 上界の掃引の当てはめ（common/fit.hpp）：雑音のないデータで係数を復元し、重みを定数倍しても（1/T² のような
+//      10^-17 程度の重みでも）結果が変わらないこと、等重みの単回帰で傾きの標準誤差が教科書の式と一致すること、
+//      デルタ法の標準誤差、点が足りない・列が共線のときに ok = false を返すこと
 //
 //   ./test_audit_regression [--quick] [--seed=S]
 
 #include <gmp.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <random>
 #include <string>
@@ -27,6 +32,7 @@
 #include "bigint/khashin_mpz.hpp"
 #include "bigint/pipeline_mpz.hpp"
 #include "bigint/prefilters_mpz.hpp"
+#include "common/fit.hpp"
 #include "common/timer.hpp"
 #include "common/types.hpp"
 #include "decimal/str_screening.hpp"
@@ -442,6 +448,72 @@ int main(int argc, char** argv) {
                fmt("%llu edits, mismatches=%llu", (unsigned long long)edits, (unsigned long long)ebad));
         report("6c. long strings (20..1300 digits) and their edits vs GMP gcd(n, 30) / gcd(n, 210)", lbad == 0,
                fmt("%llu cases, mismatches=%llu", (unsigned long long)lcases, (unsigned long long)lbad));
+    }
+
+    // =====================================================================
+    // 7. 上界の掃引の当てはめ（重み付き最小二乗と B*_fit の標準誤差）
+    // =====================================================================
+    {
+        auto rel = [](double a, double b) { return std::fabs(a - b) / std::max(std::fabs(b), 1e-300); };
+        // 7a. 雑音のない T = c + E·L2 + D·L1 の形（3-B の 2048bit の大きさ）で係数を復元する
+        std::vector<std::vector<double>> X;
+        std::vector<double> y, w;
+        const double c0 = 4.0e6, E0 = 1.7e6, D0 = 2.99;
+        for (int i = 0; i < 15; ++i) {
+            const double l2 = 330.0 / (1.0 + 0.4 * i), l1 = 500.0 * std::pow(2.2, i);
+            X.push_back({1.0, l2, l1});
+            y.push_back(c0 + E0 * l2 + D0 * l1);
+            w.push_back(1.0 / (y.back() * y.back()));  // 10^-17 程度の重み
+        }
+        const LsqFit f = weighted_least_squares(X, y, w);
+        const bool ok_a = f.ok && rel(f.beta[0], c0) < 1e-7 && rel(f.beta[1], E0) < 1e-9 && rel(f.beta[2], D0) < 1e-9 &&
+                          std::fabs(f.r2 - 1.0) < 1e-12;
+        report("7a. weighted least squares recovers c, E, D from noise-free data (weights ~1e-17)", ok_a,
+               fmt("E=%.6g D=%.9g R^2=%.15f", f.ok ? f.beta[1] : 0.0, f.ok ? f.beta[2] : 0.0, f.r2));
+
+        // 7b. 重みの定数倍で係数・標準誤差・R² が変わらない（雑音あり）
+        std::mt19937_64 gn(cfg.seed + 7);
+        std::normal_distribution<double> nd(0.0, 0.03);
+        std::vector<double> yn = y, w1, w2;
+        for (double& v : yn) v *= 1.0 + nd(gn);
+        for (double v : yn) w1.push_back(1.0 / (v * v)), w2.push_back(1e17 / (v * v));
+        const LsqFit f1 = weighted_least_squares(X, yn, w1), f2 = weighted_least_squares(X, yn, w2);
+        bool ok_b = f1.ok && f2.ok && rel(f1.r2, f2.r2) < 1e-9;
+        for (std::size_t j = 0; ok_b && j < 3; ++j) ok_b = rel(f1.beta[j], f2.beta[j]) < 1e-9 && rel(f1.se(j), f2.se(j)) < 1e-9;
+        report("7b. scaling all weights by 1e17 changes neither coefficients, standard errors nor R^2", ok_b,
+               fmt("D=%.6f±%.6f vs %.6f±%.6f", f1.ok ? f1.beta[2] : 0.0, f1.se(2), f2.ok ? f2.beta[2] : 0.0, f2.se(2)));
+
+        // 7c. 等重みの単回帰：傾きの標準誤差 = s / √Sxx（s² = Σr² / (m − 2)）
+        std::vector<std::vector<double>> Xs;
+        std::vector<double> ys, ws;
+        const double xs[] = {1, 2, 3, 4, 5, 6, 7, 8}, yv[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2, 13.8, 16.1};
+        double xbar = 0, ybar = 0;
+        for (int i = 0; i < 8; ++i) Xs.push_back({1.0, xs[i]}), ys.push_back(yv[i]), ws.push_back(1.0), xbar += xs[i], ybar += yv[i];
+        xbar /= 8, ybar /= 8;
+        double sxx = 0, sxy = 0;
+        for (int i = 0; i < 8; ++i) sxx += (xs[i] - xbar) * (xs[i] - xbar), sxy += (xs[i] - xbar) * (yv[i] - ybar);
+        const double slope = sxy / sxx, icpt = ybar - slope * xbar;
+        double ssr = 0;
+        for (int i = 0; i < 8; ++i) ssr += (yv[i] - icpt - slope * xs[i]) * (yv[i] - icpt - slope * xs[i]);
+        const double se_slope = std::sqrt(ssr / 6.0 / sxx);
+        const LsqFit fs = weighted_least_squares(Xs, ys, ws);
+        const bool ok_c = fs.ok && rel(fs.beta[1], slope) < 1e-12 && rel(fs.beta[0], icpt) < 1e-12 && rel(fs.se(1), se_slope) < 1e-10;
+        report("7c. equal-weight simple regression: slope and its standard error match the textbook formulas", ok_c,
+               fmt("slope=%.12f (%.12f)  se=%.12f (%.12f)", fs.ok ? fs.beta[1] : 0.0, slope, fs.se(1), se_slope));
+
+        // 7d. デルタ法：a = 10, b = 2, Var a = 1, Var b = 0.04, 無相関 → Var(a/b) = 1/4 + 100·0.04/16 = 0.5
+        const RatioEstimate q = ratio_with_se(10.0, 2.0, 1.0, 0.04, 0.0), q2 = ratio_with_se(10.0, 2.0, 1.0, 0.04, 0.1);
+        const bool ok_d = std::fabs(q.value - 5.0) < 1e-15 && rel(q.se, std::sqrt(0.5)) < 1e-14 && rel(q2.se, std::sqrt(0.25)) < 1e-14;
+        report("7d. delta-method standard error of a ratio (with and without covariance)", ok_d,
+               fmt("se=%.15f (%.15f), with cov=%.15f (0.5)", q.se, std::sqrt(0.5), q2.se));
+
+        // 7e. 点が足りない・共線の列・0 以下の重みは ok = false
+        const std::vector<std::vector<double>> Xc = {{1, 2, 4}, {1, 3, 6}, {1, 5, 10}, {1, 7, 14}};
+        const std::vector<double> yc = {1, 2, 3, 4};
+        const bool ok_e = !weighted_least_squares({{1, 2, 3}, {1, 3, 5}, {1, 4, 9}}, {1, 2, 3}, {1, 1, 1}).ok &&
+                          !weighted_least_squares(Xc, yc, {1, 1, 1, 1}).ok &&
+                          !weighted_least_squares(Xs, ys, std::vector<double>(8, 0.0)).ok;
+        report("7e. too few points, collinear columns and non-positive weights are rejected (ok = false)", ok_e, "");
     }
 
     std::printf("\n%s (%d failure(s), %.1f s)\n", g_failures ? "FAILED" : "ALL PASSED", g_failures, total.elapsed_s());
