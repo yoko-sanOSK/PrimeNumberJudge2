@@ -1,0 +1,30 @@
+# ./build/verify_khashin --hi 2^32 --chunk 2^24
+# host: cloud VM (Linux x86_64, 4 vCPU), g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -O3 -march=native, run 2026-12-09
+verify_khashin: [3, 4294967296], 4 threads, chunk 16777216, 6542 sieving primes
+    5.1% (51 s)
+   10.2% (98 s)
+   15.2% (154 s)
+   20.3% (199 s)
+   25.0% (242 s)
+   30.1% (287 s)
+   35.2% (340 s)
+   40.2% (382 s)
+   45.3% (426 s)
+   50.0% (465 s)
+   55.1% (503 s)
+   60.2% (548 s)
+   65.2% (589 s)
+   70.3% (631 s)
+   75.0% (672 s)
+   80.1% (712 s)
+   85.2% (757 s)
+   90.2% (799 s)
+   95.3% (843 s)
+  100.0% (884 s)
+
+odd integers tested: 2147483647 (primes 203280220), elapsed 883.7 s
+odd-prime variant (Khashin 2013)          : FPP 0, FN 0
+original variant  (Khashin 2018, z = 2+√c): FPP 0, FN 0
+original variant, cross-layer (mod 210)   : FPP 0, FN 0, c mismatches vs standard 0 (981706782 tested)
+original variant, chosen c (n >= 128, non-square): -1 0.5598, 2 0.2799, 3 0.0933, 5 0.0373, 7 0.0160, other 0.0136
+OK: no Frobenius pseudoprimes and no false negatives

@@ -32,6 +32,7 @@
 //        k ∈ {128, …, 2048} の確定素数 1,000 個（Pocklington の定理で素数性を証明したもの。64bit 以下の段は
 //        決定的 MR）に対し、ebpsw / khashin の標準版と層間連携版（法 30・法 210 の状態）の段ごとの時間
 //        （CollectMetrics = true）と、計測なし（false）の 1 回あたりの時間、ヤコビ記号の呼び出し削減率を記録する。
+//        Khashin は奇素数版（family = khashin）と原論文版（family = khashin_orig。c = −1, 2 で z = 2 + √c）の両方。
 //
 //   ./bench_bigint [--quick] [--part A|B|C|all] [--outdir results] [--trials N] [--bits 128,256] [--seed S]
 //     --quick  : 開始点・素数の数を減らす（数十秒以内）。既定の出力先は results/quick
@@ -632,11 +633,17 @@ struct Variant {
     const char* family;
     const char* state;
 };
-constexpr Variant kVariants[6] = {
+constexpr int kNumVariants = 9;
+constexpr Variant kVariants[kNumVariants] = {
     {"ebpsw_mpz_std", "ebpsw", "none"},           {"ebpsw_mpz_crosslayer", "ebpsw", "mod30"},
     {"ebpsw_mpz_crosslayer", "ebpsw", "mod210"},  {"khashin_mpz_std", "khashin", "none"},
     {"khashin_mpz_crosslayer", "khashin", "mod30"}, {"khashin_mpz_crosslayer", "khashin", "mod210"},
+    // Khashin の原論文版（c = −1, 2 で z = 2 + √c）。family を分けて、既存の図表（khashin）に混ざらないようにする
+    {"khashin_mpz_orig_std", "khashin_orig", "none"},           {"khashin_mpz_orig_crosslayer", "khashin_orig", "mod30"},
+    {"khashin_mpz_orig_crosslayer", "khashin_orig", "mod210"},
 };
+// 層間連携版と比べる標準版の添字（0 = ebpsw、3 = khashin、6 = khashin_orig）
+constexpr int variant_base(int v) { return v / 3 * 3; }
 
 template <bool C>
 bool run_variant(int v, mpz_srcptr n, const CrossLayerState& s30, const CrossLayerState& s210, MpzWorkspace& w,
@@ -647,7 +654,10 @@ bool run_variant(int v, mpz_srcptr n, const CrossLayerState& s30, const CrossLay
         case 2: return ebpsw_mpz_crosslayer<C>(n, s210, w, m);
         case 3: return khashin_mpz_std<C>(n, w, &m);
         case 4: return khashin_mpz_crosslayer<C>(n, s30, w, m);
-        default: return khashin_mpz_crosslayer<C>(n, s210, w, m);
+        case 5: return khashin_mpz_crosslayer<C>(n, s210, w, m);
+        case 6: return khashin_mpz_orig_std<C>(n, w, &m);
+        case 7: return khashin_mpz_orig_crosslayer<C>(n, s30, w, m);
+        default: return khashin_mpz_orig_crosslayer<C>(n, s210, w, m);
     }
 }
 
@@ -696,14 +706,15 @@ void experiment_C(Ctx& ctx, const std::filesystem::path& out) {
         }
 
         MpzWorkspace w;
-        MpzPhaseMetrics acc[6], dummy;
-        std::vector<double> ns[6];
-        bool all_true[6] = {true, true, true, true, true, true};
+        MpzPhaseMetrics acc[kNumVariants], dummy;
+        std::vector<double> ns[kNumVariants];
+        bool all_true[kNumVariants];
+        std::fill(std::begin(all_true), std::end(all_true), true);
         for (std::size_t i = 0; i < N; ++i) {
             mpz_srcptr x = primes[i];
             const CrossLayerState s30 = crosslayer_state_mpz(x, false), s210 = crosslayer_state_mpz(x, true);
-            for (int j = 0; j < 6; ++j) {  // 順番による偏りを避けるため、素数ごとに先頭の方式をずらす
-                const int v = static_cast<int>((static_cast<std::size_t>(j) + i) % 6);
+            for (int j = 0; j < kNumVariants; ++j) {  // 順番による偏りを避けるため、素数ごとに先頭の方式をずらす
+                const int v = static_cast<int>((static_cast<std::size_t>(j) + i) % kNumVariants);
                 Stopwatch sw;
                 const bool r = run_variant<false>(v, x, s30, s210, w, dummy);
                 ns[v].push_back(sw.elapsed_ns());
@@ -713,9 +724,9 @@ void experiment_C(Ctx& ctx, const std::filesystem::path& out) {
         }
         const double dN = static_cast<double>(N);
         std::printf("  k=%-4lu primes=%zu (Pocklington-proven, generated in %.1f s)\n", k, N, t_gen);
-        for (int v = 0; v < 6; ++v) {
+        for (int v = 0; v < kNumVariants; ++v) {
             const MpzPhaseMetrics& m = acc[v];
-            const int base = v < 3 ? 0 : 3;
+            const int base = variant_base(v);
             const MpzPhaseMetrics& ms = acc[base];
             const double mean = std::accumulate(ns[v].begin(), ns[v].end(), 0.0) / dN;
             const double mean_std = std::accumulate(ns[base].begin(), ns[base].end(), 0.0) / dN;
@@ -724,7 +735,8 @@ void experiment_C(Ctx& ctx, const std::filesystem::path& out) {
             const double jc_std = static_cast<double>(ms.counts.jacobi_calls);
             const double o1 = v < 3 ? static_cast<double>(m.counts.jacobi_skipped_d5 + m.counts.jacobi_skipped_d7) / dN
                                     : static_cast<double>(m.counts.khashin_decided[0] + m.counts.khashin_decided[1] +
-                                                          m.counts.khashin_decided[2]) /
+                                                          m.counts.khashin_decided[2] + m.counts.khashin_decided[3] +
+                                                          m.counts.khashin_decided[4]) /
                                           dN;
             csv.write_row(k, kVariants[v].method, kVariants[v].family, kVariants[v].state, N, "pocklington_proven", fx(mean, 1),
                           fx(median_of(ns[v]), 1), fx(m.ns_mr2 / dN, 1), fx(m.ns_param_search / dN, 1),

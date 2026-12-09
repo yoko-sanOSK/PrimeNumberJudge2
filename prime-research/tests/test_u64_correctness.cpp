@@ -3,7 +3,7 @@
 // Phase 2 の正しさの検証（1 つでも失敗すれば終了コード 1）
 //   1. n ∈ [0, 10^6] の全整数で、エラトステネスの篩と次の判定が 100% 一致（FN = FP = 0）
 //        MR(Sinclair 7 底)、Enhanced BPSW（標準・層間連携 法 30 / 法 210）、
-//        Khashin（標準・層間連携 法 30 / 法 210）、QFT
+//        Khashin 奇素数版・原論文版（標準・層間連携 法 30 / 法 210）、QFT
 //   2. 層間連携版が選んだパラメータ（D, P, Q / c）が標準版と 100% 一致
 //      （層間連携版がパラメータを選ぶ全ての入力 = 128 以上で 2, 3, 5（7）と互いに素な n。それ以外の n は
 //        層間連携版が前段の剰余から O(1) で合成数と判定し、パラメータを選ばない）
@@ -13,9 +13,11 @@
 //   4. 2^64 近傍：2^64 − 59, −83, −95 が素数、[2^64 − 10^4, 2^64) の全整数で独立な区間篩と全判定が一致
 //   5. ヤコビ記号の省略率（O(1) でパラメータが決まった割合）
 //        Enhanced BPSW（法 210）: 75%（1/2 + 1/4）
-//        Khashin（法 30 / 法 210）: 75% / 87.5%（仕様書の 93.75% / 96.875% は c = −1, 2 を使う系列の値。下記 7）
+//        Khashin 奇素数版（法 30 / 法 210）: 75% / 87.5%
+//        Khashin 原論文版（法 30 / 法 210）: 93.75% / 96.875%（c = −1, 2 を z = 2 + √c で使う）
 //   6. CollectMetrics = false のとき計測のコードが消えている（Metrics を読み取り専用のページに置いても書き込みが起きない）
-//   7. 仕様書の Khashin の系列（c = −1, 2, 3, …）は c = −1 で底 2 のオイラーの判定に退化することの実証
+//   7. 仕様書の Khashin の系列（c = −1, 2, 3, …）を z = 1 + √c で使うと c = −1 で底 2 のオイラーの判定に
+//      退化することの実証。原論文版（c = −1, 2 では z = 2 + √c）ではこの退化が起きず、10^6 未満で誤判定 0
 //
 //   ./test_u64_correctness [--quick]
 
@@ -75,6 +77,9 @@ std::vector<Method> all_methods() {
         {"khashin_std", [](std::uint64_t n) { return is_prime_khashin_u64(n); }},
         {"khashin_cross_mod30", [](std::uint64_t n) { return is_prime_khashin_crosslayer(n, CrossLayerState::from_n(n, false), sink); }},
         {"khashin_cross_mod210", [](std::uint64_t n) { return is_prime_khashin_crosslayer(n, CrossLayerState::from_n(n, true), sink); }},
+        {"khashin_orig_std", [](std::uint64_t n) { return is_prime_khashin_orig_u64(n); }},
+        {"khashin_orig_cross_mod30", [](std::uint64_t n) { return is_prime_khashin_orig_crosslayer(n, CrossLayerState::from_n(n, false), sink); }},
+        {"khashin_orig_cross_mod210", [](std::uint64_t n) { return is_prime_khashin_orig_crosslayer(n, CrossLayerState::from_n(n, true), sink); }},
         {"qft", [](std::uint64_t n) { return is_prime_qft_u64(n); }},
     };
 }
@@ -190,23 +195,26 @@ int main(int argc, char** argv) {
         for (std::uint64_t n = kSmallPrimeLimit + 1; n <= N1; n += 2) {
             const LucasSelection ls = select_lucas_params_std(n);
             const KhashinSelection ks = select_khashin_c_std(n);
+            const KhashinSelection ko = select_khashin_c_orig_std(n);
             for (bool m210 : {false, true}) {
                 const CrossLayerState st = CrossLayerState::from_n(n, m210);
                 if (!crosslayer_residues_admissible(st)) continue;  // 層間連携版はパラメータを選ばない
                 const LucasSelection lx = select_lucas_params_crosslayer(n, st, m);
                 const KhashinSelection kx = select_khashin_c_crosslayer(n, st, m);
+                const KhashinSelection kox = select_khashin_c_orig_crosslayer(n, st, m);
                 ++compared_d;
-                ++compared_c;
-                if (!(lx == ls) || !(kx == ks)) {
+                compared_c += 2;
+                if (!(lx == ls) || !(kx == ks) || !(kox == ko)) {
                     ++bad;
                     if (first_bad.empty())
-                        first_bad = fmt("n=%llu mod%s: D std=%lld cross=%lld, c std=%lld cross=%lld",
+                        first_bad = fmt("n=%llu mod%s: D std=%lld cross=%lld, c std=%lld cross=%lld, c(orig) std=%lld cross=%lld",
                                         (unsigned long long)n, m210 ? "210" : "30", (long long)ls.params.D,
-                                        (long long)lx.params.D, (long long)ks.c, (long long)kx.c);
+                                        (long long)lx.params.D, (long long)ks.c, (long long)kx.c, (long long)ko.c,
+                                        (long long)kox.c);
                 }
             }
         }
-        report("2. cross-layer parameter choice == standard (D,P,Q for EBPSW; c for Khashin)", bad == 0,
+        report("2. cross-layer parameter choice == standard (D,P,Q for EBPSW; c for both Khashin variants)", bad == 0,
                fmt("compared %llu (D,P,Q) and %llu c selections over n in [129, 10^6] (mod30 and mod210 states), "
                    "mismatches=%llu %s",
                    (unsigned long long)compared_d, (unsigned long long)compared_c, (unsigned long long)bad,
@@ -327,26 +335,29 @@ int main(int argc, char** argv) {
     // =====================================================================
     {
         const std::uint64_t L = 10000000, span = cfg.quick ? 4000000 : 40000000;
-        Metrics eb210, eb30, kh30, kh210;
+        Metrics eb210, eb30, kh30, kh210, ko30, ko210;
         for (std::uint64_t n = L | 1; n < L + span; n += 2) {
             const CrossLayerState s30 = CrossLayerState::from_n(n, false), s210 = CrossLayerState::from_n(n, true);
             if (crosslayer_residues_admissible(s210)) {
                 (void)is_prime_ebpsw_crosslayer<true>(n, s210, eb210);
                 (void)select_khashin_c_crosslayer<true>(n, s210, kh210);
+                (void)select_khashin_c_orig_crosslayer<true>(n, s210, ko210);
             }
             if (crosslayer_residues_admissible(s30)) {
                 (void)is_prime_ebpsw_crosslayer<true>(n, s30, eb30);
                 (void)select_khashin_c_crosslayer<true>(n, s30, kh30);
+                (void)select_khashin_c_orig_crosslayer<true>(n, s30, ko30);
             }
         }
         auto rate = [](std::uint64_t a, std::uint64_t b) { return b ? static_cast<double>(a) / static_cast<double>(b) : 0.0; };
         const double r_eb210 = rate(eb210.jacobi_skipped_d5 + eb210.jacobi_skipped_d7, eb210.param_selections);
         const double r_eb30 = rate(eb30.jacobi_skipped_d5 + eb30.jacobi_skipped_d7, eb30.param_selections);
         auto kh_rate = [&](const Metrics& m) {
-            std::uint64_t fast = m.khashin_decided[0] + m.khashin_decided[1] + m.khashin_decided[2];
+            std::uint64_t fast = 0;
+            for (std::size_t i = 0; i < 5; ++i) fast += m.khashin_decided[i];
             return rate(fast, fast + m.khashin_decided[5]);
         };
-        const double r_kh30 = kh_rate(kh30), r_kh210 = kh_rate(kh210);
+        const double r_kh30 = kh_rate(kh30), r_kh210 = kh_rate(kh210), r_ko30 = kh_rate(ko30), r_ko210 = kh_rate(ko210);
         const double tol = 0.005;
         report("5a. EBPSW (mod 210): D decided in O(1) for ~75% of selections", std::abs(r_eb210 - 0.75) < tol,
                fmt("measured %.4f over %llu selections in [1e7, 1e7+%.0e) (D=5: %llu, D=-7: %llu, D=9 skipped: %llu); "
@@ -354,19 +365,28 @@ int main(int argc, char** argv) {
                    r_eb210, (unsigned long long)eb210.param_selections, static_cast<double>(span),
                    (unsigned long long)eb210.jacobi_skipped_d5, (unsigned long long)eb210.jacobi_skipped_d7,
                    (unsigned long long)eb210.jacobi_skipped_d9, r_eb30));
-        report("5b. Khashin: c decided in O(1) for ~75% (mod 30) / ~87.5% (mod 210) of candidates",
+        report("5b. Khashin (odd-prime c): c decided in O(1) for ~75% (mod 30) / ~87.5% (mod 210) of candidates",
                std::abs(r_kh30 - 0.75) < tol && std::abs(r_kh210 - 0.875) < tol,
                fmt("measured %.4f (mod 30, %llu candidates) / %.4f (mod 210, %llu candidates). "
-                   "The specification's 93.75%% / 96.875%% assume c = -1 and c = 2, which make the test unsound (see 7.)",
+                   "93.75%% / 96.875%% need c = -1 and c = 2, which require z = 2 + sqrt(c) (see 5d and 7.)",
                    r_kh30, (unsigned long long)(kh30.khashin_decided[0] + kh30.khashin_decided[1] + kh30.khashin_decided[5]),
                    r_kh210,
                    (unsigned long long)(kh210.khashin_decided[0] + kh210.khashin_decided[1] + kh210.khashin_decided[2] +
                                         kh210.khashin_decided[5])));
         // 平方数の判定は O(1) 確定のときは行わない
-        report("5c. square checks only on the fallback path (Khashin cross-layer)",
-               kh210.square_checks == kh210.khashin_decided[5] && kh30.square_checks == kh30.khashin_decided[5],
-               fmt("square checks %llu (mod 210), %llu (mod 30)", (unsigned long long)kh210.square_checks,
-                   (unsigned long long)kh30.square_checks));
+        report("5c. square checks only on the fallback path (Khashin cross-layer, both variants)",
+               kh210.square_checks == kh210.khashin_decided[5] && kh30.square_checks == kh30.khashin_decided[5] &&
+                   ko210.square_checks == ko210.khashin_decided[5] && ko30.square_checks == ko30.khashin_decided[5],
+               fmt("square checks %llu / %llu (odd-prime, mod 210 / 30), %llu / %llu (original, mod 210 / 30)",
+                   (unsigned long long)kh210.square_checks, (unsigned long long)kh30.square_checks,
+                   (unsigned long long)ko210.square_checks, (unsigned long long)ko30.square_checks));
+        report("5d. Khashin (original, z = 2 + sqrt(c) for c = -1, 2): c decided in O(1) for ~93.75% (mod 30) / ~96.875% (mod 210)",
+               std::abs(r_ko30 - 0.9375) < tol && std::abs(r_ko210 - 0.96875) < tol,
+               fmt("measured %.5f (mod 30) / %.5f (mod 210); mod 210 by step: c=-1 %llu, c=2 %llu, c=3 %llu, c=5 %llu, "
+                   "c=7 %llu, search %llu",
+                   r_ko30, r_ko210, (unsigned long long)ko210.khashin_decided[0], (unsigned long long)ko210.khashin_decided[1],
+                   (unsigned long long)ko210.khashin_decided[2], (unsigned long long)ko210.khashin_decided[3],
+                   (unsigned long long)ko210.khashin_decided[4], (unsigned long long)ko210.khashin_decided[5]));
     }
 
     // =====================================================================
@@ -393,8 +413,10 @@ int main(int argc, char** argv) {
                     (void)is_prime_ebpsw_crosslayer<false>(n, s, *mp);
                     (void)is_prime_khashin_u64<false>(n, mp);
                     (void)is_prime_khashin_crosslayer<false>(n, s, *mp);
+                    (void)is_prime_khashin_orig_u64<false>(n, mp);
+                    (void)is_prime_khashin_orig_crosslayer<false>(n, s, *mp);
                     (void)is_prime_qft_u64<false>(n, kQftDefaultSeed, mp);
-                    calls = calls + 6;
+                    calls = calls + 8;
                 }
             }
             sigaction(SIGSEGV, &old, nullptr);
@@ -422,7 +444,7 @@ int main(int argc, char** argv) {
     // 7. 仕様書の Khashin の系列（c = −1, 2, 3, …）の退化
     // =====================================================================
     {
-        std::uint64_t fp = 0, checked_m1 = 0, equiv_bad = 0;
+        std::uint64_t fp = 0, checked_m1 = 0, equiv_bad = 0, fp_z2 = 0, fn_z2 = 0, checked_z2 = 0;
         std::vector<std::uint64_t> examples;
         for (std::uint64_t n = kSmallPrimeLimit + 1; n <= N1; n += 2) {
             if (is_perfect_square_u64(n)) continue;
@@ -435,6 +457,11 @@ int main(int argc, char** argv) {
                 ++fp;
                 if (examples.size() < 5) examples.push_back(n);
             }
+            // 同じ c で、原論文どおり c = −1, 2 では z = 2 + √c にしたとき
+            const bool pass_z2 = khashin_power_check_z(M, c, khashin_orig_z_real(c));
+            fp_z2 += pass_z2 && !prime;
+            fn_z2 += !pass_z2 && prime;
+            checked_z2 += c == -1 || c == 2;
             if (c == -1) {
                 // c = −1（n ≡ 3 mod 4）では (1+i)^n ≡ 1−i ⇔ 2^{(n−1)/2} ≡ (2/n) (mod n)
                 ++checked_m1;
@@ -445,11 +472,15 @@ int main(int argc, char** argv) {
         }
         std::string ex;
         for (auto e : examples) ex += std::to_string(e) + " ";
-        report("7. specification's Khashin sequence (c = -1, 2, 3, ...) degenerates to the base-2 Euler test",
+        report("7. specification's Khashin sequence (c = -1, 2, 3, ...) with z = 1 + sqrt(c) degenerates to the base-2 Euler test",
                equiv_bad == 0 && fp > 0,
                fmt("with c = -1 the test equals 2^((n-1)/2) == (2/n) for all %llu cases (mismatches %llu); "
-                   "that variant accepts %llu composites below 10^6, e.g. %s(the library uses odd primes c instead)",
+                   "that variant accepts %llu composites below 10^6, e.g. %s",
                    (unsigned long long)checked_m1, (unsigned long long)equiv_bad, (unsigned long long)fp, ex.c_str()));
+        report("7b. the same sequence with z = 2 + sqrt(c) for c = -1, 2 (Khashin 2018, Def. 2.1) has no errors below 10^6",
+               fp_z2 == 0 && fn_z2 == 0 && checked_z2 > 0,
+               fmt("FPP %llu, FN %llu; %llu of the inputs use c = -1 or c = 2", (unsigned long long)fp_z2,
+                   (unsigned long long)fn_z2, (unsigned long long)checked_z2));
     }
 
     std::printf("\n%s (%d failure(s), %.1f s)\n", g_failures ? "FAILED" : "ALL PASSED", g_failures, total.elapsed_s());

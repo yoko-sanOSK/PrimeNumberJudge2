@@ -84,6 +84,26 @@ constexpr std::array<std::uint8_t, 10> DIGIT_PREFIX_MASK = {0b0000, 0b0001, 0b00
     return m;
 }
 
+// 素数の集合 P（2, 5 を含まない 3 以上の相異なる素数）の分解型ニブルマスクを AND で合成した表。
+// 長さ M = ∏_{p ∈ P} p で、要素 t は decade q ≡ t (mod M) で P のどの素数の倍数にもならない候補のビット。
+// 中国剰余定理 Z/MZ ≅ ∏ Z/pZ により、要素 t は build_prime_nibble_mask(p)[t mod p] の AND で決まる
+// （法 210 は P = {3, 7}、法 2310 は P = {3, 7, 11}）。1 周期の立っているビットの総数は 4·∏(p − 1)、
+// すなわち平均 4·∏(1 − 1/p) bit/decade（tests/test_nibble_generalization.cpp で確かめる）。
+[[nodiscard]] inline std::vector<std::uint8_t> build_composed_nibble_mask(const std::vector<std::uint64_t>& primes) {
+    std::uint64_t M = 1;
+    for (std::uint64_t p : primes) {
+        if (p < 3 || p % 2 == 0 || p % 5 == 0) throw std::invalid_argument("build_composed_nibble_mask: p must be coprime to 10");
+        M *= p;
+        if (M > (std::uint64_t{1} << 26)) throw std::invalid_argument("build_composed_nibble_mask: modulus too large");
+    }
+    std::vector<std::uint8_t> m(static_cast<std::size_t>(M), 0b1111);
+    for (std::uint64_t p : primes) {
+        const std::vector<std::uint8_t> mp = build_prime_nibble_mask(p);
+        for (std::uint64_t t = 0; t < M; ++t) m[static_cast<std::size_t>(t)] &= mp[static_cast<std::size_t>(t % p)];
+    }
+    return m;
+}
+
 // ===========================================================================
 // 法 3 / 法 7 のマスク（仕様の値。上の規則から作ったものと一致することをコンパイル時に確かめる）
 // ===========================================================================

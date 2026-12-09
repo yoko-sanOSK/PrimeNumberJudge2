@@ -442,11 +442,12 @@ def u64_workload_title(df: pd.DataFrame, wl: str) -> str:
     if wl == "A":
         return f"連続走査 [11, {pow10_label(hi)}]"
     span = hi - lo + 1
-    return f"$2^{{64}}$ 直下の連続走査（{pow10_label(span) if span > 0 else span} 個）"
+    top = "32" if wl == "D" else "64"
+    return f"$2^{{{top}}}$ 直下の連続走査（{pow10_label(span) if span > 0 else span} 個）"
 
 
 def fig2(u64: pd.DataFrame, out: Path, prov: str) -> None:
-    wls = [w for w in ("A", "B") if w in set(u64.workload)]
+    wls = [w for w in ("A", "D", "B") if w in set(u64.workload)]  # D（2^32 直下）は計測したときだけ
     fig, axes = plt.subplots(len(wls), 1, figsize=(FULL_WIDTH, 2.35 * len(wls) + 0.5), squeeze=False)
     nb = len(U64_PREFILTERS)
     w = 0.8 / nb
