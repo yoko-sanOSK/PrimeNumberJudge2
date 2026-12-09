@@ -19,6 +19,9 @@
 //   8. 素数表の上限 4×10^6（L1 の上界 B の上限）：表の個数・最後の素数・π(10^6)・π(2×10^6) が既知の値と一致し、
 //      表が試し割りと一致すること。clamp_bound の上限が表の最後の素数であること。B を表の上限にした生成器が
 //      表の上限の前後（篩の素数 p 自身を含む）と 256bit の乱数の開始点で「start 以上の最小の素数」を返すこと
+//   9. 補正した最適な上界 B* = E/(D + I/S)（修正案 5）：∏_{p ≤ B}(1 − 1/p) が素朴な積と一致し、Mertens の定理
+//      （∏ ≈ e^{−γ}/ln B）に従うこと。I = 0 なら E/D、I > 0 なら不動点の式を満たし、I について単調に減ること、
+//      素数表の上限で頭打ちになること。較正の I が正の有限値で、B*_corr < E/D となること
 //
 //   ./test_audit_regression [--quick] [--seed=S]
 
@@ -604,6 +607,59 @@ int main(int argc, char** argv) {
                bad == 0 && ok_bounds,
                fmt("%llu searches (start 0..200, around 2e6 and 4e6, random 256-bit), wrong=%llu, bound()=%llu%s",
                    (unsigned long long)searches, (unsigned long long)bad, (unsigned long long)hmax.bound(), first.c_str()));
+    }
+
+    // =====================================================================
+    // 9. 補正した最適な上界 B* = E/(D + I/S)
+    // =====================================================================
+    {
+        // 9a. ∏_{p ≤ B}(1 − 1/p)：素朴な積との一致と Mertens の定理（∏ · ln B → e^{−γ}）
+        double worst = 0;
+        for (double B : {1.0, 2.0, 3.0, 10.0, 11.0, 1000.0, 65537.0, 1e6, 3999971.0}) {
+            double prod = B >= 2 ? 0.5 : 1.0;
+            for (std::uint64_t p : odd_primes_table()) {
+                if (static_cast<double>(p) > B) break;
+                prod *= 1.0 - 1.0 / static_cast<double>(p);
+            }
+            worst = std::max(worst, std::fabs(prime_sieve_survival(B) / prod - 1.0));
+        }
+        const double gamma = 0.57721566490153286;
+        const double mertens = prime_sieve_survival(3999971.0) * std::log(3999971.0) * std::exp(gamma);
+        const double s2048 = l1_survivors_per_search(2048, 1e6);
+        const bool ok_a = worst < 1e-12 && std::fabs(mertens - 1.0) < 1e-3 && prime_sieve_survival(1e12) == prime_sieve_survival(3999971.0) &&
+                          std::fabs(s2048 / (2048 * std::log(2.0) * std::exp(-gamma) / std::log(1e6)) - 1.0) < 1e-2;
+        report("9a. prod_{p<=B}(1-1/p) matches the direct product and Mertens' theorem; S(B) = k ln2 prod", ok_a,
+               fmt("max rel. diff=%.1e, prod*ln(B)*e^gamma at 4e6=%.6f, S(2048, 1e6)=%.2f", worst, mertens, s2048));
+
+        // 9b. 不動点：I = 0 → E/D、I > 0 → B = E/(D + I/S(B))、I について単調減少、上限で頭打ち
+        const double E = 1.4e6, D = 0.6;
+        const double b0 = corrected_cutoff(E, D, 0.0, 2048);
+        bool ok_b = std::fabs(b0 - std::min(E / D, static_cast<double>(max_table_prime()))) < 1e-9 * b0;
+        double prev = b0, resid = 0;
+        for (double I : {1.0, 5.0, 15.0, 40.0}) {
+            const double b = corrected_cutoff(E, D, I, 2048);
+            resid = std::max(resid, std::fabs(b - E / (D + I / l1_survivors_per_search(2048, b))) / b);
+            ok_b = ok_b && b < prev;
+            prev = b;
+        }
+        const double b_small = corrected_cutoff(2500.0, 2.8, 4.0, 128);  // Xeon の 128bit の大きさ
+        ok_b = ok_b && resid < 1e-10 && b_small > 11 && b_small < 2500.0 / 2.8 &&
+               corrected_cutoff(1e12, 1.0, 1.0, 4096) == static_cast<double>(max_table_prime()) &&
+               corrected_cutoff(10.0, 1.0, 5.0, 128) == 11.0 && corrected_cutoff(0.0, 1.0, 1.0, 128) == 0.0;
+        report("9b. corrected_cutoff solves B = E/(D + I/S(B)): I = 0 gives E/D, decreasing in I, clamped to [11, 3,999,971]", ok_b,
+               fmt("E/D=%.0f -> I=40: %.0f, max fixed-point residual=%.1e, 128-bit example %.1f (E/D=%.1f)", b0, prev, resid,
+                   b_small, 2500.0 / 2.8));
+
+        // 9c. 較正の I は正の有限値で、B*_corr は E/D より小さい
+        gmp_randstate_t rs9;
+        gmp_randinit_mt(rs9);
+        gmp_randseed_ui(rs9, static_cast<unsigned long>(cfg.seed + 9));
+        const EDCalibration c = calibrate_E_D(256, rs9, quick ? 10 : 30);
+        gmp_randclear(rs9);
+        const bool ok_c = std::isfinite(c.I_ns) && c.I_ns > 0 && c.B_star_corr() < c.B_star() && c.B_star_corr() >= 11;
+        report("9c. calibrate_E_D measures I > 0 and B*_corr = E/(D + I/S) < E/D (256-bit)", ok_c,
+               fmt("E=%.0f ns D=%.3f ns I=%.2f ns/prime  E/D=%.0f  B*_corr=%.0f", c.E_ns, c.D_ns, c.I_ns, c.B_star(),
+                   c.B_star_corr()));
     }
 
     std::printf("\n%s (%d failure(s), %.1f s)\n", g_failures ? "FAILED" : "ALL PASSED", g_failures, total.elapsed_s());

@@ -575,7 +575,7 @@ def cutoff_fits(cut: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, float]]:
         L1 の項が探索時間の 1 割ほどしかないビット長でも、D を他のビット長から借りて B* = E_k / D が決まる。
         1 段目（重み 1/T²）の残差からビット長ごとの相対的な揺らぎ σ_k を求め、2 段目は重み 1/(σ_k T)² で当てはめ
         直す（揺らぎの大きいビット長の影響を下げる 2 段階の一般化最小二乗）
-    返り値：ビット長ごとの DataFrame（k, E_D, B_opt, E_fit, D_fit, B_fit, B_fit_se, fit_ok, fit_r2, E_pool, B_pool,
+    返り値：ビット長ごとの DataFrame（k, E_D, I_cal, B_corr, B_opt, E_fit, D_fit, B_fit, B_fit_se, fit_ok, fit_r2, E_pool, B_pool,
             B_pool_se, rel_sd）と、共通 D の dict（D, D_se, r2。当てはめられなければ空）
     """
     d = cut[cut.B >= 11]
@@ -585,6 +585,9 @@ def cutoff_fits(cut: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, float]]:
         g = d[d.k == k]
         opt = cut[(cut.k == k) & (cut.is_opt == 1)]
         rec: dict[str, Any] = {"k": k, "E_D": float(g.B_star_theory.iloc[0]), "D_cal": float(g.D_ns.iloc[0]),
+                               # 初期剰余の費用を入れた B* = E/(D + I/S)（I_ns・B_star_corr の列がない古い CSV では NaN）
+                               "I_cal": float(g.I_ns.iloc[0]) if "I_ns" in g else float("nan"),
+                               "B_corr": float(g.B_star_corr.iloc[0]) if "B_star_corr" in g else float("nan"),
                                "B_opt": float(opt.B.iloc[0]) if not opt.empty else float("nan"),
                                "E_fit": float("nan"), "D_fit": float("nan"), "fit_r2": float("nan"),
                                "B_fit": float("nan"), "B_fit_se": float("nan"), "fit_ok": False}
@@ -644,6 +647,9 @@ def fig4(cut: pd.DataFrame, npd: pd.DataFrame | None, out: Path, prov: str) -> N
         bs = d[d.grid == "B_star"]
         if not bs.empty:
             ax_a.plot(bs.B, bs.T_rel_to_opt, marker="o", ms=9, mfc="none", mec=color, mew=1.2, ls="none")
+        bc = d[d.grid == "B_star_corr"]
+        if not bc.empty:
+            ax_a.plot(bc.B, bc.T_rel_to_opt, marker="s", ms=7, mfc="none", mec=color, mew=1.0, ls="none")
     ax_a.set_xscale("log")
     ax_a.set_yscale("log", base=2)
     ax_a.yaxis.set_major_locator(FixedLocator([1, 1.25, 1.5, 2, 3, 4, 6]))
@@ -654,6 +660,9 @@ def fig4(cut: pd.DataFrame, npd: pd.DataFrame | None, out: Path, prov: str) -> N
     panel_title(ax_a, "a", "上界 $B$ の掃引（U 字曲線）")
     extra = [Line2D([], [], marker="*", ms=9, color="0.6", mec="black", mew=0.5, ls="none", label="実測の最適点 $B_{\\mathrm{opt}}$"),
              Line2D([], [], marker="o", ms=8, mfc="none", mec="black", ls="none", label="理論値 $B^* = E/D$")]
+    if (cut.grid == "B_star_corr").any():
+        extra.append(Line2D([], [], marker="s", ms=6.5, mfc="none", mec="black", ls="none",
+                            label="補正 $B^* = E/(D + I/S)$"))
     h, l = ax_a.get_legend_handles_labels()
     ax_a.legend(h + extra, l + [e.get_label() for e in extra], fontsize=6.4, loc="upper center", ncol=2,
                 handlelength=2.2)
@@ -665,6 +674,10 @@ def fig4(cut: pd.DataFrame, npd: pd.DataFrame | None, out: Path, prov: str) -> N
     bopt = fits.B_opt.to_numpy(dtype=float)
     ax_b.plot(kk, bstar, color=OI["black"], marker="o", mfc="white", ls="-", label="理論 $B^* = E/D$")
     ax_b.plot(kk, bopt, color=OI["vermillion"], marker="*", ms=8, ls="none", label="実測 $B_{\\mathrm{opt}}$")
+    bcorr = fits.B_corr.to_numpy(dtype=float)
+    if np.isfinite(bcorr).any():
+        ax_b.plot(kk, bcorr, color=OI["black"], marker="s", mfc="white", ms=4, ls="--", lw=0.9,
+                  label="補正 $B^* = E/(D + I/S)$")
     ok = fits.fit_ok.to_numpy(dtype=bool)
     if ok.any():
         ax_b.errorbar(kk[ok], fits.B_fit.to_numpy(dtype=float)[ok], yerr=fits.B_fit_se.to_numpy(dtype=float)[ok],
@@ -1049,19 +1062,24 @@ def tab5(cut: pd.DataFrame, out: Path, prov: str) -> None:
         return tint(v) + r" {\scriptsize($\pm$" + tint(se) + ")}"
 
     has_pool = bool(pooled)
+    has_corr = bool(np.isfinite(fits.B_corr.to_numpy(dtype=float)).any())
     body = []
     for _, f in fits.iterrows():
-        cells = [tint(f.k), tint(f.E_D), tint(f.B_opt),
+        corr = [tint(f.B_corr) if math.isfinite(f.B_corr) else "--"] if has_corr else []
+        cells = [tint(f.k), tint(f.E_D)] + corr + [tint(f.B_opt),
                  pm(f.B_fit, f.B_fit_se) if f.fit_ok else (r"--" if not math.isfinite(f.B_fit)
                                                            else r"\textit{" + pm(f.B_fit, f.B_fit_se) + "}"),
                  tnum(f.D_fit, dec=2) if math.isfinite(f.D_fit) else "--"]
         if has_pool:
             cells += [pm(f.B_pool, f.B_pool_se), tnum(f.E_D / f.B_pool, dec=2), tpct(f.rel_sd)]
         body.append(" & ".join(cells) + r" \\")
-    header = [r"$k$ [bit] & $B^{*} = E/D$ & $B_{\mathrm{opt}}$ & $B^{*}_{\mathrm{fit}}$ & $D_{\mathrm{fit}}$ [ns]"
+    header = [r"$k$ [bit] & $B^{*} = E/D$" + (r" & $\dfrac{E}{D + I/S}$" if has_corr else "")
+              + r" & $B_{\mathrm{opt}}$ & $B^{*}_{\mathrm{fit}}$ & $D_{\mathrm{fit}}$ [ns]"
               + (r" & $B^{*}$（共通 $D$） & $\dfrac{E/D}{B^{*}(\text{共通 }D)}$ & 揺らぎ [\%]" if has_pool else "") + r" \\"]
     D_cal = fits.D_cal.to_numpy(dtype=float)
-    notes = [
+    notes = ([r"$E/(D + I/S)$ は初期剰余の費用を入れた補正版の理論値。$I$ は探索 1 回の初めに L1 の素数 1 個の初期剰余を求める時間"
+              r"（較正で測る），$S(B) = k \ln 2 \prod_{p \le B}(1 - 1/p)$ は探索 1 回あたりに L1 を通り抜ける候補の数の期待値で，"
+              r"$B = E/(D + I/S(B))$ の不動点として解く。"] if has_corr else []) + [
         r"$B^{*}_{\mathrm{fit}}$ と $D_{\mathrm{fit}}$ はビット長ごとに掃引の時間を $c + E\cdot(\text{後段呼出}) + D\cdot(\text{チェック数})$ に"
         r"相対誤差の重み付き最小二乗で当てはめた値。括弧内は標準誤差（$B^{*}$ はデルタ法）。標準誤差が 25\% を超えるもの（決まらない）は斜体，"
         r"$D_{\mathrm{fit}} \le 0$ なら --。",
@@ -1071,7 +1089,8 @@ def tab5(cut: pd.DataFrame, out: Path, prov: str) -> None:
             r"共通 $D$ は全ビット長の行を $c_k + E_k\cdot(\text{後段呼出}) + D\cdot(\text{チェック数})$ で同時に当てはめた値で，"
             f"$D$ = {pooled['D']:.3f} $\\pm$ {pooled['D_se']:.3f} ns（較正の $D$ は {D_cal.min():.3f}〜{D_cal.max():.3f} ns）。"
             r"$B^{*}$（共通 $D$）$= E_k / D$。揺らぎは 1 段目の当てはめの相対残差の標準偏差で，2 段目の重み $1/(\sigma_k T)^2$ に使う。")
-    write_table(out, r"最適な篩の上界のモデルと当てはめ", "tab:cutoff_model", "r" * (8 if has_pool else 5), header, body, notes,
+    write_table(out, r"最適な篩の上界のモデルと当てはめ", "tab:cutoff_model", "r" * ((8 if has_pool else 5) + (1 if has_corr else 0)),
+                header, body, notes,
                 prov, size=r"\footnotesize")
 
 
@@ -1153,7 +1172,10 @@ def main() -> int:
         print(f"  B* = E/D grows as k^{a:.2f} (R^2 = {r2:.3f})")
         fits, pooled = cutoff_fits(data["cutoff"])
         for _, f in fits.iterrows():
-            line = f"  k={int(f.k):5d}  E/D={f.E_D:11,.0f}  B_opt={f.B_opt:9,.0f}  B*_fit="
+            line = f"  k={int(f.k):5d}  E/D={f.E_D:11,.0f}"
+            if math.isfinite(f.B_corr):
+                line += f"  E/(D+I/S)={f.B_corr:11,.0f}"
+            line += f"  B_opt={f.B_opt:9,.0f}  B*_fit="
             line += f"{f.B_fit:11,.0f}±{f.B_fit_se:<9,.0f}{'' if f.fit_ok else ' (not determined)'}" if math.isfinite(f.B_fit) \
                 else "        n/a (D_fit <= 0)"
             if pooled:
