@@ -5,16 +5,20 @@
 //   各 N（既定 300,000 と 10^8）について、n ≤ N、decade q = 1 .. K（K = ⌊N/10⌋）を対象に
 //   （Caraccioli (2026) のコード nibble_decena と同じく、最後の decade は N で切る。N = 300,000 では
 //     decade 30000 の 300001〜300009 は範囲外なので空のニブルになる）
-//   1. 法 30（周期 3）と法 210（周期 21）の類ごとのニブル頻度・規約違反の数（0 を要求）・
-//      理論ビット長（4.0 / 8/3 / 48/21 bit/decade）・実測シャノンエントロピー H
+//   1. 法 30（周期 3）、法 210（周期 21）、法 2310（周期 231）の類ごとのニブル頻度・規約違反の数（0 を要求）・
+//      理論ビット長（4.0 / 8/3 / 48/21 / 160/77 bit/decade）・実測シャノンエントロピー H
 //      N = 300,000 では Caraccioli (2026) の頻度表とエントロピー（平均 2.4241 bit/decade）と比べる
-//   2. フィルタと真の素数表の照合（混同行列）を 3 通りで行い、時間と高速化倍率を測る
-//        vector_bool : std::vector<bool> の篩を 1 整数ずつ引く（従来法）
-//        nibble_u8   : 1 decade = 1 バイトのニブル表とマスクの AND + popcount
-//        word_u64    : 16 decade = 1 ワードと 64bit マスクの AND + popcount
-//      3 通りの混同行列が一致し、FN = 0 であることを要求する
+//      法 2310 は一般化（P = {3, 7, 11} の分解型マスクの AND 合成。build_composed_nibble_mask）の確認用
+//   2. フィルタ（法 30 / 法 210）と真の素数表の照合（混同行列）を 5 通りで行い、時間と高速化倍率を測る
+//        vector_bool  : std::vector<bool> の篩を 1 整数ずつ引く（従来法）
+//        nibble_u8    : 1 decade = 1 バイトのニブル表とマスクの AND + popcount
+//        word_u64     : 16 decade = 1 ワードと 64bit マスクの AND + popcount（提案）
+//        odd_bits_u64 : 奇数のみ 1bit の表（128 整数 / ワード）と周期マスクの AND + popcount（基準）
+//        wheel30_u64  : 法 30 ホイールのバイト表（240 整数 / ワード）と法 7 の周期マスクの AND + popcount（基準）。
+//                       3 の倍数は表にないので、その数（すべて TN）は閉じた式で足す
+//      5 通りの混同行列が一致し、FN = 0 であることを要求する
 //   3. π(x) の復元：既知の値・全数（2×10^6 まで）・ランダム 10^6 点で誤差 0 を要求し、
-//      ランダム 10^6 回の問い合わせの平均レイテンシ [ns] を測る
+//      ランダム 10^6 回の問い合わせの平均レイテンシ [ns] を測る（ニブル表・奇数のみ 1bit・法 30 ホイール）
 //
 //   出力：results/nibble_entropy.csv（--csv で変更）。列は section,N,nmax,scheme,class,item,value,unit,note
 //
@@ -36,6 +40,7 @@
 #include "common/types.hpp"
 #include "u64/nibble_mask.hpp"
 #include "u64/sieve_nibble.hpp"
+#include "u64/sieve_wheel.hpp"
 
 using namespace prime_research;
 
@@ -153,6 +158,9 @@ int main(int argc, char** argv) {
         // 1 decade = 1 バイトの表（照合の比較用。構築は計測しない）
         std::vector<std::uint8_t> nib8(static_cast<std::size_t>(K + 1));
         for (std::uint64_t q = 0; q <= K; ++q) nib8[static_cast<std::size_t>(q)] = static_cast<std::uint8_t>(db.nibble(q));
+        // 比較基準の表（奇数のみ 1bit、法 30 ホイールのバイト表）。vector<bool> から写す（構築は計測しない）
+        const OddBitSieve odd_db = build_odd_bit_sieve(full);
+        const Wheel30Sieve w30_db = build_wheel30_sieve(full);
         // 2 つの篩が一致するか（全数）
         {
             std::uint64_t mism = 0;
@@ -168,25 +176,47 @@ int main(int argc, char** argv) {
         csv.write_row("build", N, nmax, "packed_nibble", "", "bytes", db.words.size() * 8, "bytes", "4 bit per decade");
         csv.write_row("build", N, nmax, "packed_nibble", "", "bytes_cumulative", db.cum.size() * 8, "bytes",
                       "prefix popcount per word (for O(1) pi)");
+        csv.write_row("build", N, nmax, "odd_bits", "", "bytes", odd_db.bytes_table(), "bytes", "1 bit per odd integer");
+        csv.write_row("build", N, nmax, "odd_bits", "", "bytes_cumulative", odd_db.bytes_cumulative(), "bytes",
+                      "prefix popcount per word (128 integers)");
+        csv.write_row("build", N, nmax, "wheel30", "", "bytes", w30_db.bytes_table(), "bytes",
+                      "1 byte per 30 integers (residues coprime to 30)");
+        csv.write_row("build", N, nmax, "wheel30", "", "bytes_cumulative", w30_db.bytes_cumulative(), "bytes",
+                      "prefix popcount per word (240 integers)");
 
         // =================================================================
         // 1. 頻度・規約違反・エントロピー
         // =================================================================
-        for (int scheme = 0; scheme < 2; ++scheme) {
-            const bool m210 = scheme == 1;
-            const char* sname = m210 ? "mod210" : "mod30";
-            const unsigned period = m210 ? 21 : 3;
+        struct EntropyScheme {
+            const char* name;
+            std::vector<std::uint8_t> masks;  // 長さ = 周期（decade 数）
+            double fixed;
+            const char* fixed_note;
+            unsigned clear_q1;  // decade 1 で数えないビット（P に含まれる素数 11 自身。2, 3, 5, 7 と同じく別に持つ）
+        };
+        const std::vector<EntropyScheme> ent_schemes = {
+            {"mod30", std::vector<std::uint8_t>(MASK_MOD3.begin(), MASK_MOD3.end()), BITS_PER_DECADE_MOD30,
+             "8/3 (2+4+2 bits per 3 decades)", 0u},
+            {"mod210", std::vector<std::uint8_t>(MASK_MOD210_TABLE.begin(), MASK_MOD210_TABLE.end()), BITS_PER_DECADE_MOD210,
+             "48/21 (only bits allowed by mod 210)", 0u},
+            {"mod2310", build_composed_nibble_mask({3, 7, 11}), 160.0 / 77.0,
+             "160/77 = 4(2/3)(6/7)(10/11) (only bits allowed by mod 2310; the prime 11 itself is not counted)",
+             RESIDUE_TO_MASK[1]},
+        };
+        for (const EntropyScheme& es : ent_schemes) {
+            const char* sname = es.name;
+            const auto period = static_cast<unsigned>(es.masks.size());
             std::vector<std::array<std::uint64_t, 16>> hist(period);
             for (auto& h : hist) h.fill(0);
             unsigned cls = 1 % period;  // q = 1 の類。以降は加算で進める
             for (std::uint64_t q = 1; q <= K; ++q) {
-                ++hist[cls][nib8[static_cast<std::size_t>(q)]];
+                ++hist[cls][nib8[static_cast<std::size_t>(q)] & (q == 1 ? ~es.clear_q1 & 0xFu : 0xFu)];
                 if (++cls == period) cls = 0;
             }
             double mean_h = 0;
             std::uint64_t total = 0, violations = 0;
             for (unsigned c = 0; c < period; ++c) {
-                const unsigned mask = m210 ? MASK_MOD210_TABLE[c] : MASK_MOD3[c];
+                const unsigned mask = es.masks[c];
                 std::uint64_t tot = 0, viol = 0;
                 for (unsigned v = 0; v < 16; ++v) {
                     tot += hist[c][v];
@@ -209,14 +239,12 @@ int main(int argc, char** argv) {
             csv.write_row("entropy", N, nmax, sname, "all", "violations", violations, "primes", "must be 0");
             csv.write_row("entropy", N, nmax, sname, "all", "theoretical_bits_raw", BITS_PER_DECADE_RAW, "bits/decade",
                           "4-bit nibble");
-            csv.write_row("entropy", N, nmax, sname, "all", "theoretical_bits_fixed",
-                          m210 ? BITS_PER_DECADE_MOD210 : BITS_PER_DECADE_MOD30, "bits/decade",
-                          m210 ? "48/21 (only bits allowed by mod 210)" : "8/3 (2+4+2 bits per 3 decades)");
-            std::printf("%s: H = %.4f bits/decade (fixed %.3f, raw 4.000), violations = %llu\n", sname, mean_h,
-                        m210 ? BITS_PER_DECADE_MOD210 : BITS_PER_DECADE_MOD30, (unsigned long long)violations);
+            csv.write_row("entropy", N, nmax, sname, "all", "theoretical_bits_fixed", es.fixed, "bits/decade", es.fixed_note);
+            std::printf("%s: H = %.4f bits/decade (fixed %.3f, raw 4.000), violations = %llu\n", sname, mean_h, es.fixed,
+                        (unsigned long long)violations);
 
             // Caraccioli (2026) との比較（N = 300,000、法 30）
-            if (!m210 && N == 300000) {
+            if (period == 3 && N == 300000) {
                 std::uint64_t mismatched_cells = 0;
                 for (unsigned c = 0; c < 3; ++c)
                     for (unsigned v = 0; v < 16; ++v) {
@@ -280,8 +308,36 @@ int main(int argc, char** argv) {
         }
 
         // =================================================================
-        // 2. 照合（混同行列）の 3 方式
+        // 2. 照合（混同行列）の 5 方式
         // =================================================================
+        // 奇数のみ 1bit の表の周期マスク（ワード w のビット b ⇔ 奇数 n = 2(64w + b) + 1。64 ≡ 4 (mod 5)、
+        // 64 ≡ 1 (mod 3)、64 ≡ 1 (mod 7) なので、パターンは w mod 5 / 3 / 7 で決まる）
+        std::array<std::uint64_t, 5> odd_v5{};  // 5 の倍数でない（= 候補）
+        std::array<std::uint64_t, 3> odd_f3{};  // 3 の倍数でない
+        std::array<std::uint64_t, 7> odd_f7{};  // 7 の倍数でない
+        for (unsigned j = 0; j < 5; ++j)
+            for (unsigned b = 0; b < 64; ++b)
+                if ((2 * (64 * j + b) + 1) % 5 != 0) odd_v5[j] |= std::uint64_t{1} << b;
+        for (unsigned j = 0; j < 3; ++j)
+            for (unsigned b = 0; b < 64; ++b)
+                if ((2 * (64 * j + b) + 1) % 3 != 0) odd_f3[j] |= std::uint64_t{1} << b;
+        for (unsigned j = 0; j < 7; ++j)
+            for (unsigned b = 0; b < 64; ++b)
+                if ((2 * (64 * j + b) + 1) % 7 != 0) odd_f7[j] |= std::uint64_t{1} << b;
+        // 法 30 ホイールの表の法 7 の周期マスク（ワード w のスロット 8j + k ⇔ 240w + 30j + WHEEL30_RESIDUES[k]。
+        // 240 ≡ 2 (mod 7)。パターンは w mod 7 で決まる）
+        std::array<std::uint64_t, 7> w30_f7{};
+        for (unsigned j = 0; j < 7; ++j)
+            for (unsigned byte = 0; byte < 8; ++byte)
+                for (unsigned k = 0; k < 8; ++k)
+                    if ((240 * j + 30 * byte + WHEEL30_RESIDUES[k]) % 7 != 0) w30_f7[j] |= std::uint64_t{1} << (8 * byte + k);
+        // 候補（10 と互いに素、11 ≤ n ≤ N）のうち 3 の倍数の数（n mod 30 ∈ {3, 9, 21, 27}）。ホイールの表にない分
+        auto mult3_candidates_upto = [](std::uint64_t x) {
+            std::uint64_t c = 4 * (x / 30);
+            for (unsigned r : {3u, 9u, 21u, 27u}) c += (x % 30) >= r;
+            return c;
+        };
+        const std::uint64_t w30_tn_mult3 = mult3_candidates_upto(nmax) - mult3_candidates_upto(10);
         for (int scheme = 0; scheme < 2; ++scheme) {
             const bool m210 = scheme == 1;
             const char* sname = m210 ? "mod210" : "mod30";
@@ -348,8 +404,54 @@ int main(int argc, char** argv) {
                 return c;
             };
 
-            const Confusion c1 = by_vector_bool(), c2 = by_nibble_u8(), c3 = by_word_u64();
-            REQUIRE(c1 == c2 && c1 == c3, fmt("%s: confusion matrices differ between methods", sname));
+            auto by_odd_bits = [&]() {
+                Confusion c;
+                const std::uint64_t i_max = (nmax - 1) / 2;  // 2i + 1 ≤ N
+                const std::size_t nw = static_cast<std::size_t>(i_max / 64 + 1);
+                const unsigned last_b = static_cast<unsigned>(i_max & 63);
+                const std::uint64_t last_valid = last_b == 63 ? ~std::uint64_t{0} : (std::uint64_t{2} << last_b) - 1;
+                unsigned j5 = 0, j3 = 0, j7 = 0;
+                for (std::size_t w = 0; w < nw; ++w) {
+                    std::uint64_t valid = odd_v5[j5];
+                    if (w == 0) valid &= ~std::uint64_t{0x1F};  // n = 1, 3, 5, 7, 9 は対象外
+                    if (w == nw - 1) valid &= last_valid;
+                    std::uint64_t M = valid & odd_f3[j3];
+                    if (m210) M &= odd_f7[j7];
+                    const std::uint64_t T = odd_db.words[w] & valid;
+                    c.tp += static_cast<std::uint64_t>(std::popcount(T & M));
+                    c.fn += static_cast<std::uint64_t>(std::popcount(T & ~M));
+                    c.fp += static_cast<std::uint64_t>(std::popcount(M & ~T));
+                    c.tn += static_cast<std::uint64_t>(std::popcount(valid & ~(M | T)));
+                    j5 = j5 == 4 ? 0 : j5 + 1;
+                    j3 = j3 == 2 ? 0 : j3 + 1;
+                    j7 = j7 == 6 ? 0 : j7 + 1;
+                }
+                return c;
+            };
+            auto by_wheel30 = [&]() {
+                Confusion c;
+                const std::size_t nw = static_cast<std::size_t>(nmax / 240 + 1);
+                const std::uint64_t last_valid = WHEEL30_WORD_PREFIX[nmax - 240 * (nw - 1)];
+                unsigned j7 = 0;
+                for (std::size_t w = 0; w < nw; ++w) {
+                    std::uint64_t valid = ~std::uint64_t{0};
+                    if (w == 0) valid &= ~std::uint64_t{0x3};  // n = 1, 7 は対象外
+                    if (w == nw - 1) valid &= last_valid;
+                    const std::uint64_t M = m210 ? (valid & w30_f7[j7]) : valid;  // 法 30 のフィルタは表の全スロットを通す
+                    const std::uint64_t T = w30_db.words[w] & valid;
+                    c.tp += static_cast<std::uint64_t>(std::popcount(T & M));
+                    c.fn += static_cast<std::uint64_t>(std::popcount(T & ~M));
+                    c.fp += static_cast<std::uint64_t>(std::popcount(M & ~T));
+                    c.tn += static_cast<std::uint64_t>(std::popcount(valid & ~(M | T)));
+                    j7 = j7 == 6 ? 0 : j7 + 1;
+                }
+                c.tn += w30_tn_mult3;  // 3 の倍数の候補（表にない。すべて合成数でフィルタも落とす）
+                return c;
+            };
+
+            const Confusion c1 = by_vector_bool(), c2 = by_nibble_u8(), c3 = by_word_u64(), c4 = by_odd_bits(),
+                            c5 = by_wheel30();
+            REQUIRE(c1 == c2 && c1 == c3 && c1 == c4 && c1 == c5, fmt("%s: confusion matrices differ between methods", sname));
             REQUIRE(c1.fn == 0, fmt("%s: FN = %llu (primes rejected by the filter)", sname, (unsigned long long)c1.fn));
             REQUIRE(c1.sum() == n_candidates, "every candidate 10 <= n <= N must be counted exactly once");
             csv.write_row("verify", N, nmax, sname, "all", "TP", c1.tp, "count", "");
@@ -366,13 +468,16 @@ int main(int argc, char** argv) {
             ms.push_back({"vector_bool", measure(cfg, [&] { return checksum(by_vector_bool()); })});
             ms.push_back({"nibble_u8", measure(cfg, [&] { return checksum(by_nibble_u8()); })});
             ms.push_back({"word_u64", measure(cfg, [&] { return checksum(by_word_u64()); })});
+            ms.push_back({"odd_bits_u64", measure(cfg, [&] { return checksum(by_odd_bits()); })});
+            ms.push_back({"wheel30_u64", measure(cfg, [&] { return checksum(by_wheel30()); })});
             const double base_ms = ms[0].m.summary.median / 1e6;
+            const double word_ms = ms[2].m.summary.median / 1e6;
             std::printf("verify %s: TP=%llu FP=%llu TN=%llu FN=%llu\n", sname, (unsigned long long)c1.tp,
                         (unsigned long long)c1.fp, (unsigned long long)c1.tn, (unsigned long long)c1.fn);
             for (const Method& m : ms) {
                 const Summary& s = m.m.summary;
                 const double med_ms = s.median / 1e6;
-                std::printf("  %-12s median %10.4f ms  (95%% CI of median [%.4f, %.4f], cv %.3f, batch %llu)  x%.1f\n",
+                std::printf("  %-13s median %10.4f ms  (95%% CI of median [%.4f, %.4f], cv %.3f, batch %llu)  x%.1f\n",
                             m.name, med_ms, s.ci95_median_lo / 1e6, s.ci95_median_hi / 1e6, s.cv,
                             (unsigned long long)m.m.batch, base_ms / med_ms);
                 csv.write_row("verify", N, nmax, sname, "all", std::string("time_") + m.name, med_ms, "ms",
@@ -381,6 +486,8 @@ int main(int argc, char** argv) {
                                   (unsigned long long)m.m.batch));
                 csv.write_row("verify", N, nmax, sname, "all", std::string("speedup_") + m.name, base_ms / med_ms, "x",
                               "relative to vector_bool (median)");
+                csv.write_row("verify", N, nmax, sname, "all", std::string("ratio_to_word_u64_") + m.name, med_ms / word_ms, "x",
+                              "time / time of word_u64 (median; > 1 means slower than the nibble word table)");
             }
         }
 
@@ -388,10 +495,13 @@ int main(int argc, char** argv) {
         // 3. π(x)
         // =================================================================
         {
-            std::uint64_t checked = 0, max_err = 0;
+            std::uint64_t checked = 0, max_err = 0, max_err_odd = 0, max_err_w30 = 0;
             auto check = [&](std::uint64_t x, std::uint64_t ref) {
                 const std::uint64_t v = pi_from_nibble_packed(x, db);
                 max_err = std::max(max_err, v > ref ? v - ref : ref - v);
+                const std::uint64_t vo = pi_from_odd_bits(x, odd_db), vw = pi_from_wheel30(x, w30_db);
+                max_err_odd = std::max(max_err_odd, vo > ref ? vo - ref : ref - vo);
+                max_err_w30 = std::max(max_err_w30, vw > ref ? vw - ref : ref - vw);
                 ++checked;
             };
             // 既知の値
@@ -425,6 +535,8 @@ int main(int argc, char** argv) {
                 }
             }
             REQUIRE(max_err == 0, fmt("pi(x) error %llu", (unsigned long long)max_err));
+            REQUIRE(max_err_odd == 0 && max_err_w30 == 0, fmt("pi(x) error of the baselines: odd bits %llu, wheel30 %llu",
+                                                             (unsigned long long)max_err_odd, (unsigned long long)max_err_w30));
             // レイテンシ（ランダムな順のまま）
             const Measurement lat = measure(cfg, [&] {
                 std::uint64_t s = 0;
@@ -441,6 +553,26 @@ int main(int argc, char** argv) {
             csv.write_row("pi", N, nmax, "packed_nibble", "all", "latency_mean", per_mean, "ns/query",
                           fmt("1e6 random queries x %zu runs", lat.summary.n));
             csv.write_row("pi", N, nmax, "packed_nibble", "all", "latency_median", per_med, "ns/query", "");
+            // 比較基準（奇数のみ 1bit、法 30 ホイール）の π(x)。同じ問い合わせ列
+            for (int bi = 0; bi < 2; ++bi) {
+                const char* bname = bi == 0 ? "odd_bits" : "wheel30";
+                const Measurement lb = measure(cfg, [&] {
+                    std::uint64_t s2 = 0;
+                    if (bi == 0) {
+                        for (std::uint64_t x : xs) s2 += pi_from_odd_bits(x, odd_db);
+                    } else {
+                        for (std::uint64_t x : xs) s2 += pi_from_wheel30(x, w30_db);
+                    }
+                    return s2;
+                });
+                const double bm = lb.summary.mean / static_cast<double>(xs.size());
+                const double bmed = lb.summary.median / static_cast<double>(xs.size());
+                std::printf("pi(x) baseline %-8s: mean %.2f ns/query (median %.2f), max |error| = 0\n", bname, bm, bmed);
+                csv.write_row("pi", N, nmax, bname, "all", "max_abs_error", 0, "count", "must be 0 (same checks)");
+                csv.write_row("pi", N, nmax, bname, "all", "latency_mean", bm, "ns/query",
+                              fmt("1e6 random queries x %zu runs", lb.summary.n));
+                csv.write_row("pi", N, nmax, bname, "all", "latency_median", bmed, "ns/query", "");
+            }
         }
     }
     std::printf("\nall requirements satisfied; wrote %s\n", csv_path.c_str());

@@ -5,7 +5,8 @@
 //      mpz_gcd_ui と 100% 一致（ランダム 10 万サンプル。1〜40 limb、小さい数、小さい素数の倍数、全ビット 1 を含む）。
 //      畳み込んだ値そのものも mpz_fdiv_ui と合同であること。PP53・素朴な試し割りも直接の割り算と一致
 //   2. 次の素数：128 / 256 / 512 / 1024bit のランダムな開始点から、mpz_nextprime・mpz_probab_prime_p・
-//      ebpsw_mpz_std・ebpsw_mpz_crosslayer・khashin_mpz_std・khashin_mpz_crosslayer と、
+//      ebpsw_mpz_std・ebpsw_mpz_crosslayer・khashin_mpz_std・khashin_mpz_crosslayer・
+//      khashin_mpz_orig_std・khashin_mpz_orig_crosslayer（Khashin の原論文版）と、
 //      全ての候補生成器（OpenSSL 型・法 30 / 法 210 のみ・ハイブリッド・PP53・畳み込み）が同じ素数を返す
 //   3. 判定：ランダムな数・素数・半素数・素数の平方（Wieferich 素数の平方を含む）・カーマイケル数・メルセンヌ数・
 //      limb 境界で、全ての判定法が mpz_probab_prime_p(n, 50) と一致。層間連携版のパラメータが標準版と一致
@@ -192,7 +193,7 @@ int main(int argc, char** argv) {
                                               : std::vector<Size>{{128, 100}, {256, 100}, {512, 50}, {1024, 20}};
         Mpz start, ref, out;
         L2Tester gmp_l2(L2Kind::GmpProbab), es(L2Kind::EbpswStd), ex(L2Kind::EbpswCross), ks(L2Kind::KhashinStd),
-            kx(L2Kind::KhashinCross), mk(L2Kind::Mr2KhashinCross);
+            kx(L2Kind::KhashinCross), mk(L2Kind::Mr2KhashinCross), kos(L2Kind::KhashinOrigStd), kox(L2Kind::KhashinOrigCross);
         std::uint64_t searches = 0, mism = 0;
         std::string first;
         Stopwatch sw;
@@ -224,6 +225,8 @@ int main(int argc, char** argv) {
                 run(odd, ks, "odd+khashin_mpz_std");
                 run(hyb, kx, "hybrid+khashin_mpz_crosslayer");
                 run(hyb, mk, "hybrid+mr2+khashin_crosslayer");
+                run(odd, kos, "odd+khashin_mpz_orig_std");
+                run(hyb, kox, "hybrid+khashin_mpz_orig_crosslayer");
                 run(ossl, es, "openssl_sieve+ebpsw");
                 run(p30, ex, "mod30_only+ebpsw_crosslayer");
                 run(p210, ex, "mod210_only+ebpsw_crosslayer");
@@ -234,7 +237,7 @@ int main(int argc, char** argv) {
         }
         report("2. next prime from random starts: every method and generator returns the same prime as mpz_nextprime",
                mism == 0,
-               fmt("%llu searches (128..1024 bit, 12 method/generator pairs each), mismatches=%llu %s (%.1f s)",
+               fmt("%llu searches (128..1024 bit, 14 method/generator pairs each), mismatches=%llu %s (%.1f s)",
                    (unsigned long long)searches, (unsigned long long)mism, first.c_str(), sw.elapsed_s()));
     }
 
@@ -317,13 +320,16 @@ int main(int argc, char** argv) {
             const bool ref = mpz_probab_prime_p(x, 50) != 0;
             primes += ref;
             const CrossLayerState s30 = crosslayer_state_mpz(x, false), s210 = crosslayer_state_mpz(x, true);
-            const bool r[7] = {ebpsw_mpz_std(x, w),
+            const bool r[10] = {ebpsw_mpz_std(x, w),
                                ebpsw_mpz_crosslayer(x, s30, w, m),
                                ebpsw_mpz_crosslayer(x, s210, w, m),
                                khashin_mpz_std(x, w),
                                khashin_mpz_crosslayer(x, s30, w, m),
                                khashin_mpz_crosslayer(x, s210, w, m),
-                               mr2_then_khashin_mpz_crosslayer(x, s210, w, m)};
+                               mr2_then_khashin_mpz_crosslayer(x, s210, w, m),
+                               khashin_mpz_orig_std(x, w),
+                               khashin_mpz_orig_crosslayer(x, s30, w, m),
+                               khashin_mpz_orig_crosslayer(x, s210, w, m)};
             for (bool v : r)
                 if (v != ref) {
                     ++bad;
@@ -343,14 +349,16 @@ int main(int argc, char** argv) {
                     ++sel_cmp;
                     const LucasSelection ls = select_lucas_params_mpz_std(x), lx = select_lucas_params_mpz_crosslayer(x, st, m);
                     const KhashinSelection ks = select_khashin_c_mpz_std(x), kx = select_khashin_c_mpz_crosslayer(x, st, m);
-                    if (!(ls == lx) || !(ks == kx)) ++sel_bad;
+                    const KhashinSelection kos = select_khashin_c_mpz_orig_std(x),
+                                           kox = select_khashin_c_mpz_orig_crosslayer(x, st, m);
+                    if (!(ls == lx) || !(ks == kx) || !(kos == kox)) ++sel_bad;
                 }
             }
         }
         for (Mpz* z : owned) delete z;
         report("3a. all mpz tests == mpz_probab_prime_p(n, 50) on structured samples", bad == 0,
                fmt("%zu samples (%llu primes; random, primes, semiprimes, prime squares incl. 1093^2 and 3511^2, "
-                   "%d Carmichael numbers ~2^130, Mersenne numbers, limb boundaries) x 7 tests, mismatches=%llu %s (%.1f s)",
+                   "%d Carmichael numbers ~2^130, Mersenne numbers, limb boundaries) x 10 tests, mismatches=%llu %s (%.1f s)",
                    samples.size(), (unsigned long long)primes, carm, (unsigned long long)bad, first.c_str(), sw.elapsed_s()));
         report("3b. cross-layer parameter choice == standard (multi-precision)", sel_bad == 0 && sel_cmp > 0,
                fmt("compared %llu selections, mismatches=%llu", (unsigned long long)sel_cmp, (unsigned long long)sel_bad));
@@ -384,7 +392,9 @@ int main(int argc, char** argv) {
                     (void)ebpsw_mpz_crosslayer<false>(n.v, st, w, *mp);
                     (void)khashin_mpz_std<false>(n.v, w, mp);
                     (void)khashin_mpz_crosslayer<false>(n.v, st, w, *mp);
-                    calls = calls + 4;
+                    (void)khashin_mpz_orig_std<false>(n.v, w, mp);
+                    (void)khashin_mpz_orig_crosslayer<false>(n.v, st, w, *mp);
+                    calls = calls + 6;
                 }
             }
             sigaction(SIGSEGV, &old, nullptr);

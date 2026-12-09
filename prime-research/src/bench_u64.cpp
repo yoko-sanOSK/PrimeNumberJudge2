@@ -7,9 +7,12 @@
 //     B：[2^64 − span, 2^64 − 1] の連続走査（既定 span = 10^7、--bspan で変更）
 //     C：2^64 直下の素数 cprimes 個（既定 10^5、--cprimes）に対する後段だけのレイテンシ。
 //        層間連携版の CrossLayerState は計測の外で用意する（パイプラインでは前段がついでに作るため）
+//     D：[2^32 − span, 2^32 − 1] の連続走査（既定 span = 10^7、--dspan で変更）。B と同じく基準は
+//        nibble_mod210 + mr_det7 で求め、A と同じ独立な篩（区間篩）とも照合する
 //   前段：odd_only / trial_div_30 / trial_div_210 / trial_div_small_B（B = 13, 31, 53, 149）/
 //         nibble_mod30 / nibble_mod210
-//   後段：mr_base2 / mr_det7 / ebpsw_std / ebpsw_cross / khashin_std / khashin_cross / qft_1round
+//   後段：mr_base2 / mr_det7 / ebpsw_std / ebpsw_cross / khashin_std / khashin_cross /
+//         khashin_orig_std / khashin_orig_cross（Khashin の原論文版。c = −1, 2 で z = 2 + √c）/ qft_1round
 //         （*_cross は CrossLayerState を作る nibble_mod30 / nibble_mod210 とだけ組み合わせる）
 //
 //   計測：組み合わせごとに、前段と後段をテンプレートで個別にコンパイルしたループを
@@ -20,8 +23,9 @@
 //         通過した数を mr_det7 で確かめて偽陽性の数を数え、素数を 1 つも落としていないことを確かめる。
 //         満たさなければ終了コード 1。
 //
-//   ./bench_u64 [--workload A|B|C|all] [--trials 7] [--out results/bench_u64.csv]
-//               [--nmax 1e7] [--bspan 1e7] [--cprimes 100000]
+//   ./bench_u64 [--workload A|B|C|D|all] [--trials 7] [--out results/bench_u64.csv]
+//               [--nmax 1e7] [--bspan 1e7] [--cprimes 100000] [--dspan 1e7]
+//   （--workload は A,D のようにカンマ区切りでも指定できる。all は A, B, C, D）
 
 #include <algorithm>
 #include <array>
@@ -32,6 +36,8 @@
 #include <limits>
 #include <map>
 #include <numeric>
+#include <set>
+#include <sstream>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -181,9 +187,10 @@ double pre_survival_theory(Pre p) {
 // 後段
 // ===========================================================================
 
-enum class Back : std::uint8_t { MrBase2, MrDet7, EbpswStd, EbpswCross, KhashinStd, KhashinCross, Qft };
-constexpr std::array<Back, 7> kAllBack = {Back::MrBase2,    Back::MrDet7,       Back::EbpswStd, Back::EbpswCross,
-                                          Back::KhashinStd, Back::KhashinCross, Back::Qft};
+enum class Back : std::uint8_t { MrBase2, MrDet7, EbpswStd, EbpswCross, KhashinStd, KhashinCross, KhashinOrigStd, KhashinOrigCross, Qft };
+constexpr std::array<Back, 9> kAllBack = {Back::MrBase2,        Back::MrDet7,          Back::EbpswStd,
+                                          Back::EbpswCross,     Back::KhashinStd,      Back::KhashinCross,
+                                          Back::KhashinOrigStd, Back::KhashinOrigCross, Back::Qft};
 constexpr const char* back_name(Back b) {
     switch (b) {
         case Back::MrBase2: return "mr_base2";
@@ -192,14 +199,22 @@ constexpr const char* back_name(Back b) {
         case Back::EbpswCross: return "ebpsw_cross";
         case Back::KhashinStd: return "khashin_std";
         case Back::KhashinCross: return "khashin_cross";
+        case Back::KhashinOrigStd: return "khashin_orig_std";
+        case Back::KhashinOrigCross: return "khashin_orig_cross";
         case Back::Qft: return "qft_1round";
     }
     return "?";
 }
-constexpr bool back_is_cross(Back b) { return b == Back::EbpswCross || b == Back::KhashinCross; }
+constexpr bool back_is_cross(Back b) { return b == Back::EbpswCross || b == Back::KhashinCross || b == Back::KhashinOrigCross; }
 constexpr bool back_uses_jacobi(Back b) { return b != Back::MrBase2 && b != Back::MrDet7; }
 // 層間連携版と比べる標準版
-constexpr Back back_std_of(Back b) { return b == Back::EbpswCross ? Back::EbpswStd : Back::KhashinStd; }
+constexpr Back back_std_of(Back b) {
+    return b == Back::EbpswCross ? Back::EbpswStd : b == Back::KhashinOrigCross ? Back::KhashinOrigStd : Back::KhashinStd;
+}
+// Khashin の O(1) 確定の回数（奇素数版は [0]〜[2]、原論文版は [0]〜[4] を使う。使わない添字は 0）
+inline std::uint64_t khashin_o1(const Metrics& m) {
+    return m.khashin_decided[0] + m.khashin_decided[1] + m.khashin_decided[2] + m.khashin_decided[3] + m.khashin_decided[4];
+}
 
 template <Back B, bool C>
 inline bool test(std::uint64_t n, const CrossLayerState& st, Metrics& m) {
@@ -219,6 +234,10 @@ inline bool test(std::uint64_t n, const CrossLayerState& st, Metrics& m) {
         return is_prime_khashin_u64<C>(n, &m);
     } else if constexpr (B == Back::KhashinCross) {
         return is_prime_khashin_crosslayer<C>(n, st, m);
+    } else if constexpr (B == Back::KhashinOrigStd) {
+        return is_prime_khashin_orig_u64<C>(n, &m);
+    } else if constexpr (B == Back::KhashinOrigCross) {
+        return is_prime_khashin_orig_crosslayer<C>(n, st, m);
     } else {
         return is_prime_qft_u64<C>(n, kQftDefaultSeed, &m);
     }
@@ -286,6 +305,8 @@ void dispatch_back(Back b, F&& f) {
         case Back::EbpswCross: f(std::integral_constant<Back, Back::EbpswCross>{}); break;
         case Back::KhashinStd: f(std::integral_constant<Back, Back::KhashinStd>{}); break;
         case Back::KhashinCross: f(std::integral_constant<Back, Back::KhashinCross>{}); break;
+        case Back::KhashinOrigStd: f(std::integral_constant<Back, Back::KhashinOrigStd>{}); break;
+        case Back::KhashinOrigCross: f(std::integral_constant<Back, Back::KhashinOrigCross>{}); break;
         case Back::Qft: f(std::integral_constant<Back, Back::Qft>{}); break;
     }
 }
@@ -431,8 +452,7 @@ void run_scan_workload(Ctx& ctx, const std::string& wname, std::uint64_t lo, std
                                                : 0.0;
                     const std::uint64_t o1 = b == Back::EbpswCross
                                                  ? row.metrics.jacobi_skipped_d5 + row.metrics.jacobi_skipped_d7
-                                                 : row.metrics.khashin_decided[0] + row.metrics.khashin_decided[1] +
-                                                       row.metrics.khashin_decided[2];
+                                                 : khashin_o1(row.metrics);
                     row.param_o1_rate = row.metrics.param_selections
                                             ? static_cast<double>(o1) / static_cast<double>(row.metrics.param_selections)
                                             : 0.0;
@@ -514,8 +534,7 @@ void run_list_workload(Ctx& ctx, std::uint64_t count) {
                                     : 0.0;
                 const std::uint64_t o1 = cs.b == Back::EbpswCross
                                              ? row.metrics.jacobi_skipped_d5 + row.metrics.jacobi_skipped_d7
-                                             : row.metrics.khashin_decided[0] + row.metrics.khashin_decided[1] +
-                                                   row.metrics.khashin_decided[2];
+                                             : khashin_o1(row.metrics);
                 row.param_o1_rate = row.metrics.param_selections
                                         ? static_cast<double>(o1) / static_cast<double>(row.metrics.param_selections)
                                         : 0.0;
@@ -550,9 +569,27 @@ int main(int argc, char** argv) {
     const std::uint64_t nmax = parse_u64_sci(extra("nmax", "10000000"));
     const std::uint64_t bspan = parse_u64_sci(extra("bspan", "10000000"));
     const std::uint64_t cprimes = parse_u64_sci(extra("cprimes", "100000"));
+    const std::uint64_t dspan = parse_u64_sci(extra("dspan", "10000000"));
     if (ctx.trials < 1) die("--trials must be >= 1");
     if (nmax < 1000) die("--nmax must be >= 1000");
-    if (workload != "A" && workload != "B" && workload != "C" && workload != "all") die("--workload must be A, B, C or all");
+    if (dspan < 1000 || dspan > (std::uint64_t{1} << 31)) die("--dspan must be in [1000, 2^31]");
+    // --workload：A, B, C, D, all、または A,D のようなカンマ区切り
+    std::set<std::string> wls;
+    {
+        std::stringstream ss(workload);
+        std::string tok;
+        while (std::getline(ss, tok, ',')) {
+            if (tok == "all") {
+                wls.insert({"A", "B", "C", "D"});
+            } else if (tok == "A" || tok == "B" || tok == "C" || tok == "D") {
+                wls.insert(tok);
+            } else {
+                die("--workload must be A, B, C, D, all, or a comma-separated list of them");
+            }
+        }
+        if (wls.empty()) die("--workload must not be empty");
+    }
+    auto want = [&](const char* w) { return wls.count(w) > 0; };
 
     CsvWriter csv(out, {"workload",        "lo",           "hi",
                         "integers",        "prefilter",    "B",
@@ -573,7 +610,7 @@ int main(int argc, char** argv) {
 #endif
     Stopwatch total;
 
-    if (workload == "A" || workload == "all") {
+    if (want("A")) {
         // 独立な篩で基準を作る
         const std::vector<bool> sieve = build_full_sieve(nmax);
         std::uint64_t cnt = 0, x = 0;
@@ -584,11 +621,33 @@ int main(int argc, char** argv) {
             }
         run_scan_workload(ctx, "A", 11, nmax, true, cnt, x);
     }
-    if (workload == "B" || workload == "all") {
+    if (want("B")) {
         const std::uint64_t top = ~std::uint64_t{0};
         run_scan_workload(ctx, "B", top - bspan + 1, top, false, 0, 0);
     }
-    if (workload == "C" || workload == "all") run_list_workload(ctx, cprimes);
+    if (want("C")) run_list_workload(ctx, cprimes);
+    if (want("D")) {
+        // 2^32 直下。独立な区間篩（√(2^32) = 65536 までの素数で消す）で基準を作る
+        const std::uint64_t hi = (std::uint64_t{1} << 32) - 1, lo = hi - dspan + 1;
+        std::vector<std::uint8_t> is_p(static_cast<std::size_t>(dspan), 1);
+        for (std::uint64_t p = 2; p * p <= hi; ++p) {
+            bool pp = true;
+            for (std::uint64_t d = 2; d * d <= p; ++d)
+                if (p % d == 0) {
+                    pp = false;
+                    break;
+                }
+            if (!pp) continue;
+            for (std::uint64_t m = (lo + p - 1) / p * p; m <= hi; m += p) is_p[static_cast<std::size_t>(m - lo)] = 0;
+        }
+        std::uint64_t cnt = 0, x = 0;
+        for (std::uint64_t n = lo; n <= hi; ++n)
+            if (is_p[static_cast<std::size_t>(n - lo)]) {
+                ++cnt;
+                x ^= n;
+            }
+        run_scan_workload(ctx, "D", lo, hi, true, cnt, x);
+    }
 
     csv.close();
     std::printf("\n%s; wrote %s (%.1f s)\n",

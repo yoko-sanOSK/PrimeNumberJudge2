@@ -86,13 +86,16 @@ prime-research/
 ├── CMakeLists.txt
 ├── include/
 │   ├── common/   types.hpp（CrossLayerState・計測用の構造体）, timer.hpp（計時・統計）, csv_writer.hpp, fit.hpp（重み付き最小二乗）
-│   ├── u64/      montgomery64.hpp, nibble_mask.hpp（法 30 / 法 210 のマスクと候補生成）, sieve_nibble.hpp,
-│   │             miller_rabin64.hpp, bpsw64.hpp, khashin64.hpp, qft64.hpp
+│   ├── u64/      montgomery64.hpp, nibble_mask.hpp（法 30 / 法 210 のマスクと候補生成、任意の法の合成マスク）,
+│   │             sieve_nibble.hpp, sieve_wheel.hpp（比較基準：奇数のみ 1bit・法 30 ホイールのバイト表）,
+│   │             miller_rabin64.hpp, bpsw64.hpp, khashin64.hpp（奇素数版・原論文版）, qft64.hpp
 │   ├── bigint/   prefilters_mpz.hpp（GMP 型 PP53・2^48−1 の畳み込み・OpenSSL 型篩・L0+L1 ハイブリッド）,
 │   │             bpsw_mpz.hpp, khashin_mpz.hpp, pipeline_mpz.hpp（E/D の実測と B* の決定）
 │   └── decimal/  str_screening.hpp（10 進文字列のスクリーニングと 1 桁書き換えの O(1) 判定）
-├── src/          bench_nibble_entropy.cpp, bench_u64.cpp, bench_bigint.cpp, bench_decimal_str.cpp
-├── tests/        test_u64_correctness.cpp, test_bigint_correctness.cpp, test_audit_regression.cpp
+├── src/          bench_nibble_entropy.cpp, bench_u64.cpp, bench_bigint.cpp, bench_decimal_str.cpp,
+│                 verify_khashin.cpp（Khashin の判定の全数検証）
+├── tests/        test_u64_correctness.cpp, test_bigint_correctness.cpp, test_audit_regression.cpp,
+│                 test_nibble_generalization.cpp
 ├── scripts/      run_all_benchmarks.py（一括実行）, analyze_and_plot.py（図表の生成）
 └── results/      本番計測の CSV、figures/（PDF の図 6 点）、tables/（booktabs の表 5 点）
 ```
@@ -119,15 +122,25 @@ python3 -m pip install pandas numpy scipy matplotlib
 cd prime-research
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release   # -O3 -march=native
 cmake --build build
-ctest --test-dir build                                    # 3 本のテストを --quick で実行
+ctest --test-dir build                                    # 4 本のテストを --quick で実行
 ./build/test_u64_correctness                              # 各テストは引数なしで本番の規模
 ```
 
 | テスト | 内容 |
 |---|---|
-| `test_u64_correctness` | 64bit 域：$10^6$ までの全数・$2^{64}$ 直下・強擬素数やカーマイケル数で、全判定法が正しいこと。層間連携版のパラメータが標準版と一致すること |
+| `test_u64_correctness` | 64bit 域：$10^6$ までの全数・$2^{64}$ 直下・強擬素数やカーマイケル数で、全判定法（Khashin は奇素数版と原論文版）が正しいこと。層間連携版のパラメータが標準版と一致すること。O(1) の即決率（EBPSW 75%、Khashin 奇素数版 75% / 87.5%、原論文版 93.75% / 96.875%） |
 | `test_bigint_correctness` | 多倍長：畳み込みフィルタが `mpz_gcd_ui` と 100% 一致（10 万件）。128〜1024bit で全方式・全候補生成器が同じ次の素数を返すこと |
 | `test_audit_regression` | 監査の回帰：Montgomery の $n \ge 2^{63}$、平方数判定の 53bit 境界、$(−7/n) = (n/7)$、Khashin と平方数、小さい開始点や先頭 0 の入力での FN = 0、上界の当てはめ（`fit.hpp`）、$4\times10^6$ までの素数表と上界 $B$ を表の上限にした生成器、補正した上界 $E/(D + I/S)$ の不動点 |
+| `test_nibble_generalization` | 分解型マスクの一般化（任意の $p \nmid 10$）：$p \ge 7$ では $q \bmod p$ のちょうど 4 類で 1 bit だけ消えること、法 30・210・2310・30030 の合成マスクが $\gcd(n, M) = 1$ と $10^8$ まで全数一致し FN = 0 であること、1 周期のビット数が $4\prod(p-1)$ であること |
+
+Khashin の判定の全数検証（ベンチマークとは別の、時間のかかる検証）：
+
+```sh
+./build/verify_khashin --hi 2^32      # [3, 2^32] の奇数をすべて判定し、区間篩と照合（4 スレッドで十数分）
+./build/verify_khashin --quick        # [3, 10^7]
+```
+
+奇素数版・原論文版・原論文版の層間連携版（法 210）の 3 つで、Frobenius 擬素数（合成数を素数と判定）と FN が 0 であること、層間連携版の $c$ が標準版と一致することを確かめます。
 
 `-DCMAKE_BUILD_TYPE=Debug` でビルドすると、AddressSanitizer / UndefinedBehaviorSanitizer つきになります。
 
@@ -137,8 +150,8 @@ ctest --test-dir build                                    # 3 本のテストを
 
 | 実行ファイル | 実験 | 出力 |
 |---|---|---|
-| `bench_nibble_entropy` | 法 30 / 法 210 のニブルのエントロピー、篩との照合の速さ（16 decade 並列）、$\pi(x)$ の復元 | `nibble_entropy.csv` |
-| `bench_u64` | 64bit 域の前段（試し割り・ニブル）× 後段（MR・EBPSW・Khashin・QFT）の全組み合わせ。`--workload A\|B\|C\|all --nmax --bspan --cprimes --trials` | `bench_u64.csv` |
+| `bench_nibble_entropy` | 法 30 / 法 210 / 法 2310 のニブルのエントロピー、篩との照合の速さ（16 decade 並列。比較基準は `vector<bool>`・奇数のみ 1bit・法 30 ホイールのバイト表）、$\pi(x)$ の復元 | `nibble_entropy.csv` |
+| `bench_u64` | 64bit 域の前段（試し割り・ニブル）× 後段（MR・EBPSW・Khashin 奇素数版／原論文版・QFT）の全組み合わせ。`--workload A\|B\|C\|D\|all --nmax --bspan --cprimes --dspan --trials`（A：$[11, n_{\max}]$、B：$2^{64}$ 直下、C：$2^{64}$ 直下の素数、D：$2^{32}$ 直下） | `bench_u64.csv` |
 | `bench_bigint` | 64bit 域外（65〜2048bit）の次の素数の探索、上界 $B$ の掃引と $B^*$ の検証、層間連携の段別内訳。`--part A\|B\|C\|all --bits` | `bigint_*.csv`（3 種） |
 | `bench_decimal_str` | 10 進文字列（50〜1234 桁）の変換前スクリーニング（乱数列と桁編集探索）。`--digits --count --workload` | `decimal_screening.csv` |
 
@@ -151,7 +164,7 @@ python3 scripts/analyze_and_plot.py                   # 最新の実行の CSV �
 python3 scripts/analyze_and_plot.py --results-dir results   # 本番の結果を指定して作る
 ```
 
-- `run_all_benchmarks.py` は、先に 3 本のテストを実行し、1 つでも失敗したらベンチマークを始めずに止まります。
+- `run_all_benchmarks.py` は、先に 4 本のテストを実行し、1 つでも失敗したらベンチマークを始めずに止まります。
   ベンチマークの間には `--cooldown` 秒（既定 5 秒）待ち、実行環境（CPU・OS・コンパイラ・GMP・git commit・各段の時間）を `env_metadata.json` に記録します。
 - `analyze_and_plot.py` は `figures/` に PDF の図 6 点（フォント埋め込み、カラーユニバーサルデザイン）、`tables/` に booktabs 形式の LaTeX の表 5 点を出力します。表を `\input` する論文のプリアンブルには `\usepackage{booktabs}` と `\usepackage{amsmath}` が必要です。`\usepackage{graphicx}` もあれば、本文幅より広い表だけを自動で本文幅に縮めます（LuaLaTeX の ltjsarticle / jlreq、10〜12pt で確認）。
 
@@ -172,7 +185,10 @@ python3 scripts/analyze_and_plot.py --results-dir results   # 本番の結果を
 
 ### 実装上の注意
 
-- **Khashin の $c$**：$(c/n) = -1$ となる最小の**奇素数**（3, 5, 7, …）を使います。$c = -1$ では判定が底 2 のオイラー判定と同値になり 2047 = 23·89 などを素数と誤り、$c = 2$ でも 1015429 = 521·1949 で誤るためです（`test_u64_correctness` で実証）。
+- **Khashin の $c$**：2 つの定義を実装しています。
+  - 奇素数版（`khashin_std` / `khashin_cross`、Khashin 2013 の定義）：$(c/n) = -1$ となる最小の**奇素数**（3, 5, 7, …）と $z = 1 + \sqrt{c}$。O(1) の即決率は法 30 で 75%、法 210 で 87.5%。
+  - 原論文版（`khashin_orig_std` / `khashin_orig_cross`、[Khashin 2018/2020](https://arxiv.org/abs/1807.07249) の Def. 2.1）：$c$ は $-1, 2, 3, 5, 7, \dots$ で $(c/n) = -1$ となる最初の数、$c = -1, 2$ では $z = 2 + \sqrt{c}$。即決率は法 30 で 93.75%、法 210 で 96.875%。同論文は「$2^{64}$ 未満にこの判定を通る合成数はない」と主張しています（Prop. 3.14）。
+  - $c = -1, 2$ に $z = 1 + \sqrt{c}$ を使うと、$c = -1$ では判定が底 2 のオイラー判定と同値になり 2047 = 23·89 などを素数と誤り、$c = 2$ でも 1015429 = 521·1949 で誤ります（`test_u64_correctness` の 7. で実証）。$z = 2 + \sqrt{c}$ ではこの退化が起きません（同 7b.、`verify_khashin`）。
 - **計測の公平性**：方式を交互に測って開始点ごとに最小値をとり、共有環境の一時的な遅れを除いています。ベースライン（OpenSSL 型）も提案法と同じ方法で初期剰余を求めます。
 - **最適な上界の当てはめ**：上界の掃引（`bench_bigint --part B`）では、探索時間 $T = c + E\cdot(\text{L2 呼出}) + D\cdot(\text{L1 チェック})$ を相対誤差の重み付き最小二乗（重み $1/T^2$）で当てはめ、$B^*_{\mathrm{fit}} = E_{\mathrm{fit}}/D_{\mathrm{fit}}$ とその標準誤差（デルタ法）を CSV に出します。標準誤差が 25% を超えるときは決まらないとみなします（`fit_ok = 0`）。2048bit は L1 の項が探索時間の 1 割ほどしかないため、掃引を 3 回測って開始点ごとに最小値をとります。L1 の素数表は $4\times10^6$ まで（283,145 個、最後の素数 3,999,971）で、上界 $B$ と $B^*$ はこの値で頭打ちにします。2048bit では $E/D$ が $10^6$ を超える環境がある（Apple M2 で $1.4$〜$1.9\times10^6$）ため、$E/D > 3\times10^5$ のときは掃引の格子に 1,999,993 と 3,999,971 を加えます。また、各探索の初めに L1 の素数ごとに初期剰余を求める費用 $I$ を較正で測り、それを入れた補正版の理論値 $B^*_{\mathrm{corr}} = E/(D + I/S)$（$S$：探索 1 回あたりに L1 を通り抜ける候補の数の期待値 $k \ln 2 \prod_{p \le B}(1 - 1/p)$。$B$ について不動点として解く）を CSV の `I_ns`・`B_star_corr` に出し、掃引の格子（`grid = B_star_corr`）、図 4、表 5 にも加えます。`analyze_and_plot.py` は、$D$ を全ビット長で共通にした当てはめ（$B^* = E_k/D$）も計算し、図 4(b) と表 5（`tab5_cutoff_model.tex`）に出します。
-- **64bit 域の本番データ**：`results/bench_u64.csv` は $[11, 10^7]$ のみです。$10^8$ までと $2^{64}$ 近傍のデータは `run_all_benchmarks.py --mode full` で取得してください（論文用の計測は、手元の安定した環境での実行を推奨します）。
+- **64bit 域の本番データ**：`results/bench_u64.csv` は Apple M2 での $[11, 10^8]$（A）、$2^{64}$ 直下（B・C）の計測です。$2^{32}$ 直下（D）と Khashin の原論文版の行は、このコードで `run_all_benchmarks.py --mode full --only nibble,u64` を実行すると加わります。

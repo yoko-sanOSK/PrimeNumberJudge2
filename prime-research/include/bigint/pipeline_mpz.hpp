@@ -4,7 +4,8 @@
 //
 //   L2 の種類（L2Kind）
 //     EbpswStd / EbpswCross / KhashinStd / KhashinCross / Mr2KhashinCross（底 2 の後に Khashin）/
-//     GmpProbab（mpz_probab_prime_p(n, 25)。参照用）/ MrRandom（乱数の底の MR、20 回）
+//     GmpProbab（mpz_probab_prime_p(n, 25)。参照用）/ MrRandom（乱数の底の MR、20 回）/
+//     KhashinOrigStd / KhashinOrigCross（Khashin の原論文版。c = −1, 2 で z = 2 + √c）
 //
 //   適応的な上界
 //     openssl_bound_for_bits(bits) : OpenSSL 3.x の calc_trial_divisions（素数の個数 64 / 128 / 384 / 1024 / 2048。
@@ -40,7 +41,9 @@
 
 namespace prime_research {
 
-enum class L2Kind : std::uint8_t { EbpswStd, EbpswCross, KhashinStd, KhashinCross, Mr2KhashinCross, GmpProbab, MrRandom };
+enum class L2Kind : std::uint8_t {
+    EbpswStd, EbpswCross, KhashinStd, KhashinCross, Mr2KhashinCross, GmpProbab, MrRandom, KhashinOrigStd, KhashinOrigCross
+};
 
 inline const char* l2_name(L2Kind k) {
     switch (k) {
@@ -51,6 +54,8 @@ inline const char* l2_name(L2Kind k) {
         case L2Kind::Mr2KhashinCross: return "mr2+khashin_crosslayer";
         case L2Kind::GmpProbab: return "gmp_probab_prime_p";
         case L2Kind::MrRandom: return "mr_random20";
+        case L2Kind::KhashinOrigStd: return "khashin_orig";
+        case L2Kind::KhashinOrigCross: return "khashin_orig_crosslayer";
     }
     return "?";
 }
@@ -74,6 +79,8 @@ public:
             case L2Kind::KhashinStd: return khashin_mpz_std<C>(n, ws_, &metrics);
             case L2Kind::KhashinCross: return khashin_mpz_crosslayer<C>(n, st, ws_, metrics);
             case L2Kind::Mr2KhashinCross: return mr2_then_khashin_mpz_crosslayer<C>(n, st, ws_, metrics);
+            case L2Kind::KhashinOrigStd: return khashin_mpz_orig_std<C>(n, ws_, &metrics);
+            case L2Kind::KhashinOrigCross: return khashin_mpz_orig_crosslayer<C>(n, st, ws_, metrics);
             case L2Kind::GmpProbab: return mpz_probab_prime_p(n, 25) != 0;
             case L2Kind::MrRandom:
                 if (mpz_cmp_ui(n, 5) < 0) return mpz_cmp_ui(n, 2) == 0 || mpz_cmp_ui(n, 3) == 0;

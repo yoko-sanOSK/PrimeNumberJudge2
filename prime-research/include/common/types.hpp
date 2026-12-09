@@ -237,8 +237,8 @@ struct Metrics {
     std::uint64_t jacobi_skipped_d5 = 0;  // Enhanced BPSW：r ∈ {3,7} から D = 5 を O(1) で確定
     std::uint64_t jacobi_skipped_d7 = 0;  // Enhanced BPSW：n mod 7 ∈ {3,5,6} から D = −7 を O(1) で確定
     std::uint64_t jacobi_skipped_d9 = 0;  // Enhanced BPSW：D = 9（gcd(n,3) = 1 なら必ず +1）を計算せずに飛ばした
-    // Khashin：O(1) で c を確定した回数（[0] c = 3、[1] c = 5、[2] c = 7。[3]・[4] は予備）。
-    // [5] はヤコビ記号の探索に戻った回数
+    // Khashin：O(1) で c を確定した回数。奇素数版は [0] c = 3、[1] c = 5、[2] c = 7（[3]・[4] は 0）、
+    // 原論文版は [0] c = −1、[1] c = 2、[2] c = 3、[3] c = 5、[4] c = 7。[5] はヤコビ記号の探索に戻った回数
     std::array<std::uint64_t, 6> khashin_decided{};
 
     [[nodiscard]] StageCounters& at(Stage s) noexcept { return stages[static_cast<std::size_t>(s)]; }

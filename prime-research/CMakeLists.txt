@@ -129,7 +129,9 @@ target_compile_definitions(prime_research_common INTERFACE
 
 add_library(prime_research_gmp INTERFACE)
 add_library(prime_research::gmp ALIAS prime_research_gmp)
-target_link_libraries(prime_research_gmp INTERFACE prime_research::common GMP::gmpxx GMP::gmp)
+# verify_khashin は std::thread を使う
+find_package(Threads REQUIRED)
+target_link_libraries(prime_research_gmp INTERFACE prime_research::common GMP::gmpxx GMP::gmp Threads::Threads)
 
 # 後のフェーズで src/*.cpp（ベンチマーク）と tests/*.cpp（テスト）を置けば、自動で実行ファイルになる
 enable_testing()

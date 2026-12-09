@@ -2,9 +2,10 @@
 """Phase 1〜5 の全ベンチマークを再現性高く自動実行する。
 
 手順
-  1. 事前条件：build/ に 6 個の実行ファイルがあり、Release ビルドであることを確かめる
+  1. 事前条件：build/ にテスト 4 本とベンチマーク 4 本の実行ファイルがあり、Release ビルドであることを確かめる
      （--build を付けると先に CMake で構成・ビルドする）
-  2. 正しさのテスト test_u64_correctness・test_bigint_correctness・test_audit_regression（Phase 7 の監査の回帰）を実行し、
+  2. 正しさのテスト test_u64_correctness・test_bigint_correctness・test_audit_regression（Phase 7 の監査の回帰）・
+     test_nibble_generalization（分解型マスクの一般化。法 2310・30030 の全数照合）を実行し、
      1 つでも失敗したらベンチマークを始めずに終了コード 1 で中断する
   3. ベンチマーク 4 本を順に実行し、間に --cooldown 秒（既定 5 秒）待つ（サーマルスロットリングの軽減）
   4. 実行環境と各段の記録を <出力先>/env_metadata.json に書く（実行日時・CPU・OS・コンパイラ・
@@ -38,15 +39,16 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 
-TESTS = ["test_u64_correctness", "test_bigint_correctness", "test_audit_regression"]
+TESTS = ["test_u64_correctness", "test_bigint_correctness", "test_audit_regression", "test_nibble_generalization"]
 BUILD_LINE = re.compile(r"^build: (\S+) \[(.*)\] (.+)$")  # 各ベンチマークが最初に出力する行
 BENCHES = ["bench_nibble_entropy", "bench_u64", "bench_bigint", "bench_decimal_str"]
 STEP_NAMES = {"bench_nibble_entropy": "nibble", "bench_u64": "u64", "bench_bigint": "bigint", "bench_decimal_str": "decimal"}
 
-# u64（Phase 3）の規模。full は論文用（A：[11, 10^8]、B：2^64 直下 10^7 個、C：2^64 直下の素数 10^5 個）
+# u64（Phase 3）の規模。full は論文用（A：[11, 10^8]、B：2^64 直下 10^7 個、C：2^64 直下の素数 10^5 個、
+# D：2^32 直下 10^7 個）
 U64_PARAMS = {
-    "quick": {"trials": 1, "nmax": "1e6", "bspan": "2e5", "cprimes": "5000"},
-    "full": {"trials": 3, "nmax": "1e8", "bspan": "1e7", "cprimes": "100000"},
+    "quick": {"trials": 1, "nmax": "1e6", "bspan": "2e5", "cprimes": "5000", "dspan": "2e5"},
+    "full": {"trials": 3, "nmax": "1e8", "bspan": "1e7", "cprimes": "100000", "dspan": "1e7"},
 }
 
 
@@ -262,7 +264,7 @@ def bench_command(exe: Path, mode: str, outdir: Path, u64_trials: int | None) ->
         out = outdir / "bench_u64.csv"
         trials = u64_trials or p["trials"]
         return [str(exe), "--workload", "all", "--trials", str(trials), "--nmax", p["nmax"], "--bspan", p["bspan"],
-                "--cprimes", p["cprimes"], "--out", str(out)], [out]
+                "--cprimes", p["cprimes"], "--dspan", p["dspan"], "--out", str(out)], [out]
     if name == "bench_bigint":
         outs = [outdir / f for f in ("bigint_nextprime_comparison.csv", "bigint_cutoff_sweep.csv",
                                      "bigint_crosslayer_breakdown.csv")]
