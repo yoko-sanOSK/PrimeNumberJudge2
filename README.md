@@ -153,7 +153,7 @@ python3 scripts/analyze_and_plot.py --results-dir results   # 本番の結果を
 
 - `run_all_benchmarks.py` は、先に 3 本のテストを実行し、1 つでも失敗したらベンチマークを始めずに止まります。
   ベンチマークの間には `--cooldown` 秒（既定 5 秒）待ち、実行環境（CPU・OS・コンパイラ・GMP・git commit・各段の時間）を `env_metadata.json` に記録します。
-- `analyze_and_plot.py` は `figures/` に PDF の図 6 点（フォント埋め込み、カラーユニバーサルデザイン）、`tables/` に booktabs 形式の LaTeX の表 5 点を出力します。
+- `analyze_and_plot.py` は `figures/` に PDF の図 6 点（フォント埋め込み、カラーユニバーサルデザイン）、`tables/` に booktabs 形式の LaTeX の表 5 点を出力します。表を `\input` する論文のプリアンブルには `\usepackage{booktabs}` と `\usepackage{amsmath}` が必要です。`\usepackage{graphicx}` もあれば、本文幅より広い表だけを自動で本文幅に縮めます（LuaLaTeX の ltjsarticle / jlreq、10〜12pt で確認）。
 
 ### 主な結果
 
