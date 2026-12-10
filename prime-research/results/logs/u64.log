@@ -1,121 +1,209 @@
-# ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/bench_u64 --workload all --trials 3 --nmax 1e8 --bspan 1e7 --cprimes 100000 --out ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/bench_u64.csv
-# started 2026-12-08T09:42:03+09:00
-bench_u64: workload=all trials=3 (+1 warm-up, +1 counting run with CollectMetrics=true) out=~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/bench_u64.csv
+# /Users/yokotaeiji/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/bench_u64 --workload all --trials 3 --nmax 1e8 --bspan 1e7 --cprimes 100000 --dspan 1e7 --out /Users/yokotaeiji/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/bench_u64.csv
+# started 2026-12-10T16:32:49+09:00
+bench_u64: workload=all trials=3 (+1 warm-up, +1 counting run with CollectMetrics=true) out=/Users/yokotaeiji/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/bench_u64.csv
 build: Release [-O3 -march=native -DNDEBUG] AppleClang 21.0.0.21000401
 
 == workload A: [11, 100000000] (99999990 integers, theoretical prime density 0.05762) ==
 reference: 5761451 primes, XOR checksum 0x000000000109d751
-  A      odd_only           B=2    mr_base2       -           8454.613 ms (IQR   76.589)    84.546 ns/int  primes=5761939 l0=49999995 FP=488
-  A      odd_only           B=2    mr_det7        -          14130.247 ms (IQR  232.884)   141.302 ns/int  primes=5761451 l0=49999995
-  A      odd_only           B=2    ebpsw_std      -          10034.687 ms (IQR  116.241)   100.347 ns/int  primes=5761451 l0=49999995
-  A      odd_only           B=2    khashin_std    -          10421.197 ms (IQR   34.592)   104.212 ns/int  primes=5761451 l0=49999995
-  A      odd_only           B=2    qft_1round     -           5336.696 ms (IQR   39.849)    53.367 ns/int  primes=5761451 l0=49999995
-  A      trial_div_30       B=5    mr_base2       -           4563.844 ms (IQR   17.302)    45.638 ns/int  primes=5761927 l0=26666664 FP=476
-  A      trial_div_30       B=5    mr_det7        -          10264.338 ms (IQR   36.824)   102.643 ns/int  primes=5761451 l0=26666664
-  A      trial_div_30       B=5    ebpsw_std      -           6175.544 ms (IQR   29.556)    61.755 ns/int  primes=5761451 l0=26666664
-  A      trial_div_30       B=5    khashin_std    -           9179.363 ms (IQR   56.231)    91.794 ns/int  primes=5761451 l0=26666664
-  A      trial_div_30       B=5    qft_1round     -           4969.100 ms (IQR   22.579)    49.691 ns/int  primes=5761451 l0=26666664
-  A      trial_div_210      B=7    mr_base2       -           4026.180 ms (IQR   12.804)    40.262 ns/int  primes=5761915 l0=22857141 FP=464
-  A      trial_div_210      B=7    mr_det7        -           9909.671 ms (IQR  226.193)    99.097 ns/int  primes=5761451 l0=22857141
-  A      trial_div_210      B=7    ebpsw_std      -           6342.890 ms (IQR  329.185)    63.429 ns/int  primes=5761451 l0=22857141
-  A      trial_div_210      B=7    khashin_std    -           8473.068 ms (IQR  116.168)    84.731 ns/int  primes=5761451 l0=22857141
-  A      trial_div_210      B=7    qft_1round     -           4974.527 ms (IQR  149.658)    49.745 ns/int  primes=5761451 l0=22857141
-  A      trial_div_small_B  B=13   mr_base2       -           3458.457 ms (IQR   23.257)    34.585 ns/int  primes=5761902 l0=19180821 FP=451
-  A      trial_div_small_B  B=13   mr_det7        -           9091.636 ms (IQR  222.043)    90.916 ns/int  primes=5761451 l0=19180821
-  A      trial_div_small_B  B=13   ebpsw_std      -           5145.165 ms (IQR   13.169)    51.452 ns/int  primes=5761451 l0=19180821
-  A      trial_div_small_B  B=13   khashin_std    -           7110.899 ms (IQR   64.445)    71.109 ns/int  primes=5761451 l0=19180821
-  A      trial_div_small_B  B=13   qft_1round     -           4998.536 ms (IQR  125.136)    49.985 ns/int  primes=5761451 l0=19180821
-  A      trial_div_small_B  B=31   mr_base2       -           2893.337 ms (IQR    5.903)    28.933 ns/int  primes=5761884 l0=15285216 FP=433
-  A      trial_div_small_B  B=31   mr_det7        -           8398.653 ms (IQR    3.157)    83.987 ns/int  primes=5761451 l0=15285216
-  A      trial_div_small_B  B=31   ebpsw_std      -           4538.933 ms (IQR    7.577)    45.389 ns/int  primes=5761451 l0=15285216
-  A      trial_div_small_B  B=31   khashin_std    -           5802.115 ms (IQR    2.785)    58.021 ns/int  primes=5761451 l0=15285216
-  A      trial_div_small_B  B=31   qft_1round     -           4808.019 ms (IQR   18.347)    48.080 ns/int  primes=5761451 l0=15285216
-  A      trial_div_small_B  B=53   mr_base2       -           2640.072 ms (IQR    0.458)    26.401 ns/int  primes=5761867 l0=13608854 FP=416
-  A      trial_div_small_B  B=53   mr_det7        -           8115.608 ms (IQR    3.916)    81.156 ns/int  primes=5761451 l0=13608854
-  A      trial_div_small_B  B=53   ebpsw_std      -           4284.412 ms (IQR    1.735)    42.844 ns/int  primes=5761451 l0=13608854
-  A      trial_div_small_B  B=53   khashin_std    -           5249.700 ms (IQR   28.299)    52.497 ns/int  primes=5761451 l0=13608854
-  A      trial_div_small_B  B=53   qft_1round     -           4859.015 ms (IQR    6.925)    48.590 ns/int  primes=5761451 l0=13608854
-  A      trial_div_small_B  B=149  mr_base2       -           2363.043 ms (IQR    2.119)    23.630 ns/int  primes=5761838 l0=11058049 FP=387
-  A      trial_div_small_B  B=149  mr_det7        -           7760.466 ms (IQR   37.105)    77.605 ns/int  primes=5761451 l0=11058049
-  A      trial_div_small_B  B=149  ebpsw_std      -           4010.635 ms (IQR    1.243)    40.106 ns/int  primes=5761451 l0=11058049
-  A      trial_div_small_B  B=149  khashin_std    -           4457.384 ms (IQR    4.498)    44.574 ns/int  primes=5761451 l0=11058049
-  A      trial_div_small_B  B=149  qft_1round     -           4856.350 ms (IQR    1.708)    48.564 ns/int  primes=5761451 l0=11058049
-  A      nibble_mod30       B=5    mr_base2       -           4738.828 ms (IQR   22.551)    47.388 ns/int  primes=5761927 l0=26666664 FP=476
-  A      nibble_mod30       B=5    mr_det7        -          10037.329 ms (IQR   57.786)   100.373 ns/int  primes=5761451 l0=26666664
-  A      nibble_mod30       B=5    ebpsw_std      -           6153.736 ms (IQR   16.633)    61.537 ns/int  primes=5761451 l0=26666664
-  A      nibble_mod30       B=5    ebpsw_cross    mod30       6160.296 ms (IQR   44.734)    61.603 ns/int  primes=5761451 l0=26666664 jacobi_cut=61.5%
-  A      nibble_mod30       B=5    khashin_std    -           9100.555 ms (IQR   18.190)    91.006 ns/int  primes=5761451 l0=26666664
-  A      nibble_mod30       B=5    khashin_cross  mod30       9022.977 ms (IQR    6.335)    90.230 ns/int  primes=5761451 l0=26666664 jacobi_cut=77.0%
-  A      nibble_mod30       B=5    qft_1round     -           4958.318 ms (IQR   15.488)    49.583 ns/int  primes=5761451 l0=26666664
-  A      nibble_mod210      B=7    mr_base2       -           4068.704 ms (IQR    0.401)    40.687 ns/int  primes=5761915 l0=22857141 FP=464
-  A      nibble_mod210      B=7    mr_det7        -           9260.621 ms (IQR   36.554)    92.606 ns/int  primes=5761451 l0=22857141
-  A      nibble_mod210      B=7    ebpsw_std      -           5523.550 ms (IQR   15.132)    55.236 ns/int  primes=5761451 l0=22857141
-  A      nibble_mod210      B=7    ebpsw_cross    mod210      5537.942 ms (IQR   10.414)    55.379 ns/int  primes=5761451 l0=22857141 jacobi_cut=76.8%
-  A      nibble_mod210      B=7    khashin_std    -           8117.844 ms (IQR   15.560)    81.178 ns/int  primes=5761451 l0=22857141
-  A      nibble_mod210      B=7    khashin_cross  mod210      8083.292 ms (IQR  117.833)    80.833 ns/int  primes=5761451 l0=22857141 jacobi_cut=88.3%
-  A      nibble_mod210      B=7    qft_1round     -           4913.914 ms (IQR    4.062)    49.139 ns/int  primes=5761451 l0=22857141
+  A      odd_only           B=2    mr_base2       -           7953.156 ms (IQR    6.707)    79.532 ns/int  primes=5761939 l0=49999995 FP=488
+  A      odd_only           B=2    mr_det7        -          13732.436 ms (IQR  198.573)   137.324 ns/int  primes=5761451 l0=49999995
+  A      odd_only           B=2    ebpsw_std      -           9912.985 ms (IQR  593.523)    99.130 ns/int  primes=5761451 l0=49999995
+  A      odd_only           B=2    khashin_std    -          10368.565 ms (IQR   16.661)   103.686 ns/int  primes=5761451 l0=49999995
+  A      odd_only           B=2    khashin_orig_std -          14093.498 ms (IQR  251.902)   140.935 ns/int  primes=5761451 l0=49999995
+  A      odd_only           B=2    qft_1round     -           5533.900 ms (IQR  175.903)    55.339 ns/int  primes=5761451 l0=49999995
+  A      trial_div_30       B=5    mr_base2       -           4911.678 ms (IQR   14.591)    49.117 ns/int  primes=5761927 l0=26666664 FP=476
+  A      trial_div_30       B=5    mr_det7        -          10534.912 ms (IQR  110.963)   105.349 ns/int  primes=5761451 l0=26666664
+  A      trial_div_30       B=5    ebpsw_std      -           6152.837 ms (IQR   23.122)    61.528 ns/int  primes=5761451 l0=26666664
+  A      trial_div_30       B=5    khashin_std    -          10340.019 ms (IQR  351.333)   103.400 ns/int  primes=5761451 l0=26666664
+  A      trial_div_30       B=5    khashin_orig_std -           8546.524 ms (IQR   36.123)    85.465 ns/int  primes=5761451 l0=26666664
+  A      trial_div_30       B=5    qft_1round     -           5015.000 ms (IQR   59.560)    50.150 ns/int  primes=5761451 l0=26666664
+  A      trial_div_210      B=7    mr_base2       -           4267.269 ms (IQR   51.844)    42.673 ns/int  primes=5761915 l0=22857141 FP=464
+  A      trial_div_210      B=7    mr_det7        -           9633.801 ms (IQR  181.187)    96.338 ns/int  primes=5761451 l0=22857141
+  A      trial_div_210      B=7    ebpsw_std      -           5972.150 ms (IQR  168.356)    59.722 ns/int  primes=5761451 l0=22857141
+  A      trial_div_210      B=7    khashin_std    -           8563.078 ms (IQR  145.231)    85.631 ns/int  primes=5761451 l0=22857141
+  A      trial_div_210      B=7    khashin_orig_std -           7769.007 ms (IQR  344.909)    77.690 ns/int  primes=5761451 l0=22857141
+  A      trial_div_210      B=7    qft_1round     -           4953.289 ms (IQR  108.408)    49.533 ns/int  primes=5761451 l0=22857141
+  A      trial_div_small_B  B=13   mr_base2       -           3419.901 ms (IQR   13.746)    34.199 ns/int  primes=5761902 l0=19180821 FP=451
+  A      trial_div_small_B  B=13   mr_det7        -           8993.452 ms (IQR    3.468)    89.935 ns/int  primes=5761451 l0=19180821
+  A      trial_div_small_B  B=13   ebpsw_std      -           5065.483 ms (IQR   36.290)    50.655 ns/int  primes=5761451 l0=19180821
+  A      trial_div_small_B  B=13   khashin_std    -           7032.311 ms (IQR    5.013)    70.323 ns/int  primes=5761451 l0=19180821
+  A      trial_div_small_B  B=13   khashin_orig_std -           6174.500 ms (IQR   19.015)    61.745 ns/int  primes=5761451 l0=19180821
+  A      trial_div_small_B  B=13   qft_1round     -           4869.263 ms (IQR    3.139)    48.693 ns/int  primes=5761451 l0=19180821
+  A      trial_div_small_B  B=31   mr_base2       -           2869.954 ms (IQR    1.280)    28.700 ns/int  primes=5761884 l0=15285216 FP=433
+  A      trial_div_small_B  B=31   mr_det7        -           8355.428 ms (IQR    6.337)    83.554 ns/int  primes=5761451 l0=15285216
+  A      trial_div_small_B  B=31   ebpsw_std      -           4508.630 ms (IQR    9.331)    45.086 ns/int  primes=5761451 l0=15285216
+  A      trial_div_small_B  B=31   khashin_std    -           5787.986 ms (IQR    6.667)    57.880 ns/int  primes=5761451 l0=15285216
+  A      trial_div_small_B  B=31   khashin_orig_std -           5087.425 ms (IQR   22.211)    50.874 ns/int  primes=5761451 l0=15285216
+  A      trial_div_small_B  B=31   qft_1round     -           4794.243 ms (IQR    5.364)    47.942 ns/int  primes=5761451 l0=15285216
+  A      trial_div_small_B  B=53   mr_base2       -           2626.980 ms (IQR    1.606)    26.270 ns/int  primes=5761867 l0=13608854 FP=416
+  A      trial_div_small_B  B=53   mr_det7        -           8076.792 ms (IQR   15.659)    80.768 ns/int  primes=5761451 l0=13608854
+  A      trial_div_small_B  B=53   ebpsw_std      -           4266.259 ms (IQR    2.123)    42.663 ns/int  primes=5761451 l0=13608854
+  A      trial_div_small_B  B=53   khashin_std    -           5226.110 ms (IQR   19.895)    52.261 ns/int  primes=5761451 l0=13608854
+  A      trial_div_small_B  B=53   khashin_orig_std -           4561.509 ms (IQR    2.386)    45.615 ns/int  primes=5761451 l0=13608854
+  A      trial_div_small_B  B=53   qft_1round     -           4852.944 ms (IQR    4.265)    48.529 ns/int  primes=5761451 l0=13608854
+  A      trial_div_small_B  B=149  mr_base2       -           2359.586 ms (IQR    4.016)    23.596 ns/int  primes=5761838 l0=11058049 FP=387
+  A      trial_div_small_B  B=149  mr_det7        -           7720.368 ms (IQR    4.599)    77.204 ns/int  primes=5761451 l0=11058049
+  A      trial_div_small_B  B=149  ebpsw_std      -           3991.804 ms (IQR    4.311)    39.918 ns/int  primes=5761451 l0=11058049
+  A      trial_div_small_B  B=149  khashin_std    -           4436.557 ms (IQR    3.522)    44.366 ns/int  primes=5761451 l0=11058049
+  A      trial_div_small_B  B=149  khashin_orig_std -           3878.456 ms (IQR    2.160)    38.785 ns/int  primes=5761451 l0=11058049
+  A      trial_div_small_B  B=149  qft_1round     -           4860.207 ms (IQR   15.087)    48.602 ns/int  primes=5761451 l0=11058049
+  A      nibble_mod30       B=5    mr_base2       -           4708.526 ms (IQR    3.974)    47.085 ns/int  primes=5761927 l0=26666664 FP=476
+  A      nibble_mod30       B=5    mr_det7        -           9891.463 ms (IQR    4.859)    98.915 ns/int  primes=5761451 l0=26666664
+  A      nibble_mod30       B=5    ebpsw_std      -           6100.069 ms (IQR   17.020)    61.001 ns/int  primes=5761451 l0=26666664
+  A      nibble_mod30       B=5    ebpsw_cross    mod30       6091.831 ms (IQR    3.424)    60.918 ns/int  primes=5761451 l0=26666664 jacobi_cut=61.5%
+  A      nibble_mod30       B=5    khashin_std    -           9046.754 ms (IQR   42.408)    90.468 ns/int  primes=5761451 l0=26666664
+  A      nibble_mod30       B=5    khashin_cross  mod30       8973.521 ms (IQR   20.857)    89.735 ns/int  primes=5761451 l0=26666664 jacobi_cut=77.0%
+  A      nibble_mod30       B=5    khashin_orig_std -           8129.324 ms (IQR   16.956)    81.293 ns/int  primes=5761451 l0=26666664
+  A      nibble_mod30       B=5    khashin_orig_cross mod30       8009.174 ms (IQR    2.932)    80.092 ns/int  primes=5761451 l0=26666664 jacobi_cut=94.4%
+  A      nibble_mod30       B=5    qft_1round     -           4918.947 ms (IQR    0.921)    49.189 ns/int  primes=5761451 l0=26666664
+  A      nibble_mod210      B=7    mr_base2       -           4066.892 ms (IQR    2.501)    40.669 ns/int  primes=5761915 l0=22857141 FP=464
+  A      nibble_mod210      B=7    mr_det7        -           9239.912 ms (IQR   12.167)    92.399 ns/int  primes=5761451 l0=22857141
+  A      nibble_mod210      B=7    ebpsw_std      -           5515.709 ms (IQR    2.349)    55.157 ns/int  primes=5761451 l0=22857141
+  A      nibble_mod210      B=7    ebpsw_cross    mod210      5501.541 ms (IQR   13.485)    55.015 ns/int  primes=5761451 l0=22857141 jacobi_cut=76.8%
+  A      nibble_mod210      B=7    khashin_std    -           8088.957 ms (IQR    9.400)    80.890 ns/int  primes=5761451 l0=22857141
+  A      nibble_mod210      B=7    khashin_cross  mod210      7973.779 ms (IQR   20.710)    79.738 ns/int  primes=5761451 l0=22857141 jacobi_cut=88.3%
+  A      nibble_mod210      B=7    khashin_orig_std -           7078.933 ms (IQR    1.572)    70.789 ns/int  primes=5761451 l0=22857141
+  A      nibble_mod210      B=7    khashin_orig_cross mod210      6949.138 ms (IQR    4.054)    69.491 ns/int  primes=5761451 l0=22857141 jacobi_cut=97.1%
+  A      nibble_mod210      B=7    qft_1round     -           4876.833 ms (IQR    3.664)    48.768 ns/int  primes=5761451 l0=22857141
 
 == workload B: [18446744073699551616, 18446744073709551615] (10000000 integers, theoretical prime density 0.02246) ==
 reference: 225271 primes, XOR checksum 0xffffffffff16f725
-  B      odd_only           B=2    mr_base2       -           2547.248 ms (IQR    6.261)   254.725 ns/int  primes=225271 l0=5000000
-  B      odd_only           B=2    mr_det7        -           3244.395 ms (IQR    6.032)   324.439 ns/int  primes=225271 l0=5000000
-  B      odd_only           B=2    ebpsw_std      -           2741.014 ms (IQR    5.818)   274.101 ns/int  primes=225271 l0=5000000
-  B      odd_only           B=2    khashin_std    -           2496.231 ms (IQR    1.054)   249.623 ns/int  primes=225271 l0=5000000
-  B      odd_only           B=2    qft_1round     -           4032.465 ms (IQR    7.811)   403.246 ns/int  primes=225271 l0=5000000
-  B      trial_div_30       B=5    mr_base2       -           1384.650 ms (IQR    4.445)   138.465 ns/int  primes=225271 l0=2666667
-  B      trial_div_30       B=5    mr_det7        -           2073.529 ms (IQR    5.871)   207.353 ns/int  primes=225271 l0=2666667
-  B      trial_div_30       B=5    ebpsw_std      -           1569.787 ms (IQR    1.186)   156.979 ns/int  primes=225271 l0=2666667
-  B      trial_div_30       B=5    khashin_std    -           2202.553 ms (IQR   61.489)   220.255 ns/int  primes=225271 l0=2666667
-  B      trial_div_30       B=5    qft_1round     -           3943.313 ms (IQR   35.751)   394.331 ns/int  primes=225271 l0=2666667
-  B      trial_div_210      B=7    mr_base2       -           1197.059 ms (IQR    1.415)   119.706 ns/int  primes=225271 l0=2285714
-  B      trial_div_210      B=7    mr_det7        -           1895.562 ms (IQR    2.146)   189.556 ns/int  primes=225271 l0=2285714
-  B      trial_div_210      B=7    ebpsw_std      -           1402.764 ms (IQR    9.675)   140.276 ns/int  primes=225271 l0=2285714
-  B      trial_div_210      B=7    khashin_std    -           1967.235 ms (IQR    2.410)   196.724 ns/int  primes=225271 l0=2285714
-  B      trial_div_210      B=7    qft_1round     -           3987.835 ms (IQR   19.792)   398.784 ns/int  primes=225271 l0=2285714
-  B      trial_div_small_B  B=13   mr_base2       -           1014.547 ms (IQR    1.279)   101.455 ns/int  primes=225271 l0=1918080
-  B      trial_div_small_B  B=13   mr_det7        -           1715.139 ms (IQR    6.318)   171.514 ns/int  primes=225271 l0=1918080
-  B      trial_div_small_B  B=13   ebpsw_std      -           1209.599 ms (IQR    8.061)   120.960 ns/int  primes=225271 l0=1918080
-  B      trial_div_small_B  B=13   khashin_std    -           1702.148 ms (IQR   18.392)   170.215 ns/int  primes=225271 l0=1918080
-  B      trial_div_small_B  B=13   qft_1round     -           3911.530 ms (IQR    9.260)   391.153 ns/int  primes=225271 l0=1918080
-  B      trial_div_small_B  B=31   mr_base2       -            818.856 ms (IQR    0.460)    81.886 ns/int  primes=225271 l0=1528511
-  B      trial_div_small_B  B=31   mr_det7        -           1536.570 ms (IQR    7.063)   153.657 ns/int  primes=225271 l0=1528511
-  B      trial_div_small_B  B=31   ebpsw_std      -           1009.137 ms (IQR    0.915)   100.914 ns/int  primes=225271 l0=1528511
-  B      trial_div_small_B  B=31   khashin_std    -           1361.160 ms (IQR    1.836)   136.116 ns/int  primes=225271 l0=1528511
-  B      trial_div_small_B  B=31   qft_1round     -           3903.988 ms (IQR   26.878)   390.399 ns/int  primes=225271 l0=1528511
-  B      trial_div_small_B  B=53   mr_base2       -            738.523 ms (IQR    1.672)    73.852 ns/int  primes=225271 l0=1360862
-  B      trial_div_small_B  B=53   mr_det7        -           1435.029 ms (IQR    4.976)   143.503 ns/int  primes=225271 l0=1360862
-  B      trial_div_small_B  B=53   ebpsw_std      -            925.089 ms (IQR    0.863)    92.509 ns/int  primes=225271 l0=1360862
-  B      trial_div_small_B  B=53   khashin_std    -           1220.492 ms (IQR    6.094)   122.049 ns/int  primes=225271 l0=1360862
-  B      trial_div_small_B  B=53   qft_1round     -           3918.836 ms (IQR    8.310)   391.884 ns/int  primes=225271 l0=1360862
-  B      trial_div_small_B  B=149  mr_base2       -            616.793 ms (IQR    0.453)    61.679 ns/int  primes=225271 l0=1106165
-  B      trial_div_small_B  B=149  mr_det7        -           1317.413 ms (IQR    0.626)   131.741 ns/int  primes=225271 l0=1106165
-  B      trial_div_small_B  B=149  ebpsw_std      -            807.261 ms (IQR    0.125)    80.726 ns/int  primes=225271 l0=1106165
-  B      trial_div_small_B  B=149  khashin_std    -           1007.409 ms (IQR    0.350)   100.741 ns/int  primes=225271 l0=1106165
-  B      trial_div_small_B  B=149  qft_1round     -           3912.151 ms (IQR    9.742)   391.215 ns/int  primes=225271 l0=1106165
-  B      nibble_mod30       B=5    mr_base2       -           1401.050 ms (IQR    4.926)   140.105 ns/int  primes=225271 l0=2666667
-  B      nibble_mod30       B=5    mr_det7        -           2115.112 ms (IQR   96.878)   211.511 ns/int  primes=225271 l0=2666667
-  B      nibble_mod30       B=5    ebpsw_std      -           1634.917 ms (IQR   57.347)   163.492 ns/int  primes=225271 l0=2666667
-  B      nibble_mod30       B=5    ebpsw_cross    mod30       1688.006 ms (IQR   69.392)   168.801 ns/int  primes=225271 l0=2666667 jacobi_cut=61.5%
-  B      nibble_mod30       B=5    khashin_std    -           2295.972 ms (IQR  122.350)   229.597 ns/int  primes=225271 l0=2666667
-  B      nibble_mod30       B=5    khashin_cross  mod30       2311.280 ms (IQR   47.476)   231.128 ns/int  primes=225271 l0=2666667 jacobi_cut=77.0%
-  B      nibble_mod30       B=5    qft_1round     -           4273.015 ms (IQR   43.017)   427.301 ns/int  primes=225271 l0=2666667
-  B      nibble_mod210      B=7    mr_base2       -           1225.506 ms (IQR   18.920)   122.551 ns/int  primes=225271 l0=2285714
-  B      nibble_mod210      B=7    mr_det7        -           1966.223 ms (IQR   23.661)   196.622 ns/int  primes=225271 l0=2285714
-  B      nibble_mod210      B=7    ebpsw_std      -           1407.311 ms (IQR    9.400)   140.731 ns/int  primes=225271 l0=2285714
-  B      nibble_mod210      B=7    ebpsw_cross    mod210      1515.907 ms (IQR  122.019)   151.591 ns/int  primes=225271 l0=2285714 jacobi_cut=76.8%
-  B      nibble_mod210      B=7    khashin_std    -           2055.837 ms (IQR   46.410)   205.584 ns/int  primes=225271 l0=2285714
-  B      nibble_mod210      B=7    khashin_cross  mod210      1980.724 ms (IQR   15.693)   198.072 ns/int  primes=225271 l0=2285714 jacobi_cut=88.3%
-  B      nibble_mod210      B=7    qft_1round     -           4058.544 ms (IQR    8.070)   405.854 ns/int  primes=225271 l0=2285714
+  B      odd_only           B=2    mr_base2       -           2542.182 ms (IQR    2.202)   254.218 ns/int  primes=225271 l0=5000000
+  B      odd_only           B=2    mr_det7        -           3236.783 ms (IQR    0.832)   323.678 ns/int  primes=225271 l0=5000000
+  B      odd_only           B=2    ebpsw_std      -           2733.110 ms (IQR    2.396)   273.311 ns/int  primes=225271 l0=5000000
+  B      odd_only           B=2    khashin_std    -           2492.424 ms (IQR    0.269)   249.242 ns/int  primes=225271 l0=5000000
+  B      odd_only           B=2    khashin_orig_std -           3672.665 ms (IQR    0.577)   367.267 ns/int  primes=225271 l0=5000000
+  B      odd_only           B=2    qft_1round     -           3963.316 ms (IQR   16.559)   396.332 ns/int  primes=225271 l0=5000000
+  B      trial_div_30       B=5    mr_base2       -           1380.509 ms (IQR    9.380)   138.051 ns/int  primes=225271 l0=2666667
+  B      trial_div_30       B=5    mr_det7        -           2072.049 ms (IQR    2.144)   207.205 ns/int  primes=225271 l0=2666667
+  B      trial_div_30       B=5    ebpsw_std      -           1567.360 ms (IQR   16.412)   156.736 ns/int  primes=225271 l0=2666667
+  B      trial_div_30       B=5    khashin_std    -           2199.089 ms (IQR    1.068)   219.909 ns/int  primes=225271 l0=2666667
+  B      trial_div_30       B=5    khashin_orig_std -           2175.430 ms (IQR    2.263)   217.543 ns/int  primes=225271 l0=2666667
+  B      trial_div_30       B=5    qft_1round     -           3889.682 ms (IQR    3.730)   388.968 ns/int  primes=225271 l0=2666667
+  B      trial_div_210      B=7    mr_base2       -           1189.422 ms (IQR    0.187)   118.942 ns/int  primes=225271 l0=2285714
+  B      trial_div_210      B=7    mr_det7        -           1885.179 ms (IQR   14.646)   188.518 ns/int  primes=225271 l0=2285714
+  B      trial_div_210      B=7    ebpsw_std      -           1380.757 ms (IQR    0.288)   138.076 ns/int  primes=225271 l0=2285714
+  B      trial_div_210      B=7    khashin_std    -           1956.595 ms (IQR    1.483)   195.659 ns/int  primes=225271 l0=2285714
+  B      trial_div_210      B=7    khashin_orig_std -           1885.837 ms (IQR    3.551)   188.584 ns/int  primes=225271 l0=2285714
+  B      trial_div_210      B=7    qft_1round     -           3876.225 ms (IQR   18.929)   387.623 ns/int  primes=225271 l0=2285714
+  B      trial_div_small_B  B=13   mr_base2       -           1005.348 ms (IQR    0.139)   100.535 ns/int  primes=225271 l0=1918080
+  B      trial_div_small_B  B=13   mr_det7        -           1702.296 ms (IQR   13.793)   170.230 ns/int  primes=225271 l0=1918080
+  B      trial_div_small_B  B=13   ebpsw_std      -           1195.150 ms (IQR    1.035)   119.515 ns/int  primes=225271 l0=1918080
+  B      trial_div_small_B  B=13   khashin_std    -           1672.971 ms (IQR    0.652)   167.297 ns/int  primes=225271 l0=1918080
+  B      trial_div_small_B  B=13   khashin_orig_std -           1593.991 ms (IQR    0.679)   159.399 ns/int  primes=225271 l0=1918080
+  B      trial_div_small_B  B=13   qft_1round     -           3902.746 ms (IQR    9.116)   390.275 ns/int  primes=225271 l0=1918080
+  B      trial_div_small_B  B=31   mr_base2       -            814.414 ms (IQR    1.037)    81.441 ns/int  primes=225271 l0=1528511
+  B      trial_div_small_B  B=31   mr_det7        -           1510.248 ms (IQR    1.662)   151.025 ns/int  primes=225271 l0=1528511
+  B      trial_div_small_B  B=31   ebpsw_std      -           1005.152 ms (IQR    9.888)   100.515 ns/int  primes=225271 l0=1528511
+  B      trial_div_small_B  B=31   khashin_std    -           1351.890 ms (IQR    0.212)   135.189 ns/int  primes=225271 l0=1528511
+  B      trial_div_small_B  B=31   khashin_orig_std -           1285.647 ms (IQR    2.317)   128.565 ns/int  primes=225271 l0=1528511
+  B      trial_div_small_B  B=31   qft_1round     -           3851.675 ms (IQR   29.650)   385.167 ns/int  primes=225271 l0=1528511
+  B      trial_div_small_B  B=53   mr_base2       -            730.485 ms (IQR    0.492)    73.049 ns/int  primes=225271 l0=1360862
+  B      trial_div_small_B  B=53   mr_det7        -           1427.152 ms (IQR    0.485)   142.715 ns/int  primes=225271 l0=1360862
+  B      trial_div_small_B  B=53   ebpsw_std      -            920.197 ms (IQR    0.107)    92.020 ns/int  primes=225271 l0=1360862
+  B      trial_div_small_B  B=53   khashin_std    -           1209.499 ms (IQR    1.188)   120.950 ns/int  primes=225271 l0=1360862
+  B      trial_div_small_B  B=53   khashin_orig_std -           1148.513 ms (IQR   12.221)   114.851 ns/int  primes=225271 l0=1360862
+  B      trial_div_small_B  B=53   qft_1round     -           3908.323 ms (IQR   14.922)   390.832 ns/int  primes=225271 l0=1360862
+  B      trial_div_small_B  B=149  mr_base2       -            614.283 ms (IQR    1.413)    61.428 ns/int  primes=225271 l0=1106165
+  B      trial_div_small_B  B=149  mr_det7        -           1309.488 ms (IQR    1.856)   130.949 ns/int  primes=225271 l0=1106165
+  B      trial_div_small_B  B=149  ebpsw_std      -            803.513 ms (IQR    0.260)    80.351 ns/int  primes=225271 l0=1106165
+  B      trial_div_small_B  B=149  khashin_std    -           1002.231 ms (IQR    7.347)   100.223 ns/int  primes=225271 l0=1106165
+  B      trial_div_small_B  B=149  khashin_orig_std -            950.815 ms (IQR    9.412)    95.082 ns/int  primes=225271 l0=1106165
+  B      trial_div_small_B  B=149  qft_1round     -           3921.336 ms (IQR   29.734)   392.134 ns/int  primes=225271 l0=1106165
+  B      nibble_mod30       B=5    mr_base2       -           1394.863 ms (IQR    0.182)   139.486 ns/int  primes=225271 l0=2666667
+  B      nibble_mod30       B=5    mr_det7        -           2263.289 ms (IQR  153.390)   226.329 ns/int  primes=225271 l0=2666667
+  B      nibble_mod30       B=5    ebpsw_std      -           1575.673 ms (IQR    1.502)   157.567 ns/int  primes=225271 l0=2666667
+  B      nibble_mod30       B=5    ebpsw_cross    mod30       1573.838 ms (IQR    6.179)   157.384 ns/int  primes=225271 l0=2666667 jacobi_cut=61.5%
+  B      nibble_mod30       B=5    khashin_std    -           2199.931 ms (IQR    2.754)   219.993 ns/int  primes=225271 l0=2666667
+  B      nibble_mod30       B=5    khashin_cross  mod30       2195.832 ms (IQR    5.953)   219.583 ns/int  primes=225271 l0=2666667 jacobi_cut=77.0%
+  B      nibble_mod30       B=5    khashin_orig_std -           2166.883 ms (IQR    1.543)   216.688 ns/int  primes=225271 l0=2666667
+  B      nibble_mod30       B=5    khashin_orig_cross mod30       2153.139 ms (IQR    2.549)   215.314 ns/int  primes=225271 l0=2666667 jacobi_cut=94.4%
+  B      nibble_mod30       B=5    qft_1round     -           3925.495 ms (IQR    6.058)   392.550 ns/int  primes=225271 l0=2666667
+  B      nibble_mod210      B=7    mr_base2       -           1269.125 ms (IQR   54.068)   126.913 ns/int  primes=225271 l0=2285714
+  B      nibble_mod210      B=7    mr_det7        -           1926.324 ms (IQR   87.486)   192.632 ns/int  primes=225271 l0=2285714
+  B      nibble_mod210      B=7    ebpsw_std      -           1378.708 ms (IQR    0.697)   137.871 ns/int  primes=225271 l0=2285714
+  B      nibble_mod210      B=7    ebpsw_cross    mod210      1382.760 ms (IQR    1.514)   138.276 ns/int  primes=225271 l0=2285714 jacobi_cut=76.8%
+  B      nibble_mod210      B=7    khashin_std    -           1958.938 ms (IQR    1.849)   195.894 ns/int  primes=225271 l0=2285714
+  B      nibble_mod210      B=7    khashin_cross  mod210      1949.001 ms (IQR    2.331)   194.900 ns/int  primes=225271 l0=2285714 jacobi_cut=88.3%
+  B      nibble_mod210      B=7    khashin_orig_std -           1874.770 ms (IQR    0.622)   187.477 ns/int  primes=225271 l0=2285714
+  B      nibble_mod210      B=7    khashin_orig_cross mod210      1863.034 ms (IQR    0.148)   186.303 ns/int  primes=225271 l0=2285714 jacobi_cut=97.1%
+  B      nibble_mod210      B=7    qft_1round     -           3927.458 ms (IQR   34.272)   392.746 ns/int  primes=225271 l0=2285714
 
 == workload C: 100000 primes in [18446744073705112273, 18446744073709551557] (backend latency only; states prepared outside timing) ==
-  C      none(prime_list)   B=0    mr_base2       -             55.265 ms (IQR    3.349)   552.649 ns/int  primes=100000 l0=100000
-  C      none(prime_list)   B=0    mr_det7        -            362.325 ms (IQR    1.660)  3623.249 ns/int  primes=100000 l0=100000
-  C      none(prime_list)   B=0    ebpsw_std      -            138.618 ms (IQR    1.274)  1386.181 ns/int  primes=100000 l0=100000
-  C      none(prime_list)   B=0    ebpsw_cross    mod30        181.130 ms (IQR   49.130)  1811.295 ns/int  primes=100000 l0=100000 jacobi_cut=61.5%
-  C      none(prime_list)   B=0    ebpsw_cross    mod210       152.209 ms (IQR   30.895)  1522.095 ns/int  primes=100000 l0=100000 jacobi_cut=76.8%
-  C      none(prime_list)   B=0    khashin_std    -             92.384 ms (IQR    0.918)   923.842 ns/int  primes=100000 l0=100000
-  C      none(prime_list)   B=0    khashin_cross  mod30         92.261 ms (IQR    0.796)   922.611 ns/int  primes=100000 l0=100000 jacobi_cut=75.0%
-  C      none(prime_list)   B=0    khashin_cross  mod210        89.981 ms (IQR    0.880)   899.807 ns/int  primes=100000 l0=100000 jacobi_cut=87.5%
-  C      none(prime_list)   B=0    qft_1round     -            921.246 ms (IQR  175.316)  9212.456 ns/int  primes=100000 l0=100000
+  C      none(prime_list)   B=0    mr_base2       -             52.703 ms (IQR    0.039)   527.032 ns/int  primes=100000 l0=100000
+  C      none(prime_list)   B=0    mr_det7        -            358.264 ms (IQR    0.271)  3582.635 ns/int  primes=100000 l0=100000
+  C      none(prime_list)   B=0    ebpsw_std      -            137.000 ms (IQR    0.271)  1369.999 ns/int  primes=100000 l0=100000
+  C      none(prime_list)   B=0    ebpsw_cross    mod30        136.723 ms (IQR    0.192)  1367.233 ns/int  primes=100000 l0=100000 jacobi_cut=61.5%
+  C      none(prime_list)   B=0    ebpsw_cross    mod210       136.065 ms (IQR    0.192)  1360.651 ns/int  primes=100000 l0=100000 jacobi_cut=76.8%
+  C      none(prime_list)   B=0    khashin_std    -             87.524 ms (IQR    0.130)   875.242 ns/int  primes=100000 l0=100000
+  C      none(prime_list)   B=0    khashin_cross  mod30         86.705 ms (IQR    0.063)   867.054 ns/int  primes=100000 l0=100000 jacobi_cut=75.0%
+  C      none(prime_list)   B=0    khashin_cross  mod210        86.437 ms (IQR    0.431)   864.371 ns/int  primes=100000 l0=100000 jacobi_cut=87.5%
+  C      none(prime_list)   B=0    khashin_orig_std -             82.518 ms (IQR    0.102)   825.176 ns/int  primes=100000 l0=100000
+  C      none(prime_list)   B=0    khashin_orig_cross mod30         81.876 ms (IQR    0.136)   818.762 ns/int  primes=100000 l0=100000 jacobi_cut=93.8%
+  C      none(prime_list)   B=0    khashin_orig_cross mod210        81.876 ms (IQR    0.063)   818.759 ns/int  primes=100000 l0=100000 jacobi_cut=96.9%
+  C      none(prime_list)   B=0    qft_1round     -            809.897 ms (IQR    2.115)  8098.971 ns/int  primes=100000 l0=100000
 
-all combinations agree on the prime count and XOR checksum; wrote ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/bench_u64.csv (2176.4 s)
+== workload D: [4284967296, 4294967295] (10000000 integers, theoretical prime density 0.04509) ==
+reference: 450525 primes, XOR checksum 0x00000000ff119c05
+  D      odd_only           B=2    mr_base2       -           1106.139 ms (IQR    4.096)   110.614 ns/int  primes=450526 l0=5000000 FP=1
+  D      odd_only           B=2    mr_det7        -           1713.016 ms (IQR    0.848)   171.302 ns/int  primes=450525 l0=5000000
+  D      odd_only           B=2    ebpsw_std      -           1307.339 ms (IQR   58.340)   130.734 ns/int  primes=450525 l0=5000000
+  D      odd_only           B=2    khashin_std    -           1334.169 ms (IQR   35.025)   133.417 ns/int  primes=450525 l0=5000000
+  D      odd_only           B=2    khashin_orig_std -           1878.845 ms (IQR   35.099)   187.884 ns/int  primes=450525 l0=5000000
+  D      odd_only           B=2    qft_1round     -           3358.971 ms (IQR    5.437)   335.897 ns/int  primes=450525 l0=5000000
+  D      trial_div_30       B=5    mr_base2       -            628.115 ms (IQR    9.012)    62.811 ns/int  primes=450526 l0=2666667 FP=1
+  D      trial_div_30       B=5    mr_det7        -           1282.034 ms (IQR   37.309)   128.203 ns/int  primes=450525 l0=2666667
+  D      trial_div_30       B=5    ebpsw_std      -            842.206 ms (IQR   29.469)    84.221 ns/int  primes=450525 l0=2666667
+  D      trial_div_30       B=5    khashin_std    -           1171.962 ms (IQR   34.206)   117.196 ns/int  primes=450525 l0=2666667
+  D      trial_div_30       B=5    khashin_orig_std -           1073.404 ms (IQR   12.212)   107.340 ns/int  primes=450525 l0=2666667
+  D      trial_div_30       B=5    qft_1round     -           3247.162 ms (IQR    7.008)   324.716 ns/int  primes=450525 l0=2666667
+  D      trial_div_210      B=7    mr_base2       -            535.648 ms (IQR    0.741)    53.565 ns/int  primes=450526 l0=2285715 FP=1
+  D      trial_div_210      B=7    mr_det7        -           1137.734 ms (IQR    0.580)   113.773 ns/int  primes=450525 l0=2285715
+  D      trial_div_210      B=7    ebpsw_std      -            711.753 ms (IQR   10.660)    71.175 ns/int  primes=450525 l0=2285715
+  D      trial_div_210      B=7    khashin_std    -           1046.576 ms (IQR   22.839)   104.658 ns/int  primes=450525 l0=2285715
+  D      trial_div_210      B=7    khashin_orig_std -            927.563 ms (IQR    4.736)    92.756 ns/int  primes=450525 l0=2285715
+  D      trial_div_210      B=7    qft_1round     -           3245.491 ms (IQR    1.135)   324.549 ns/int  primes=450525 l0=2285715
+  D      trial_div_small_B  B=13   mr_base2       -            458.326 ms (IQR    0.669)    45.833 ns/int  primes=450526 l0=1918082 FP=1
+  D      trial_div_small_B  B=13   mr_det7        -           1058.412 ms (IQR    0.532)   105.841 ns/int  primes=450525 l0=1918082
+  D      trial_div_small_B  B=13   ebpsw_std      -            633.163 ms (IQR    0.985)    63.316 ns/int  primes=450525 l0=1918082
+  D      trial_div_small_B  B=13   khashin_std    -            862.922 ms (IQR    0.395)    86.292 ns/int  primes=450525 l0=1918082
+  D      trial_div_small_B  B=13   khashin_orig_std -            786.439 ms (IQR    0.223)    78.644 ns/int  primes=450525 l0=1918082
+  D      trial_div_small_B  B=13   qft_1round     -           3236.092 ms (IQR    0.982)   323.609 ns/int  primes=450525 l0=1918082
+  D      trial_div_small_B  B=31   mr_base2       -            378.760 ms (IQR    1.237)    37.876 ns/int  primes=450526 l0=1528528 FP=1
+  D      trial_div_small_B  B=31   mr_det7        -            975.900 ms (IQR    1.797)    97.590 ns/int  primes=450525 l0=1528528
+  D      trial_div_small_B  B=31   ebpsw_std      -            552.478 ms (IQR    0.298)    55.248 ns/int  primes=450525 l0=1528528
+  D      trial_div_small_B  B=31   khashin_std    -            704.547 ms (IQR    0.191)    70.455 ns/int  primes=450525 l0=1528528
+  D      trial_div_small_B  B=31   khashin_orig_std -            641.776 ms (IQR    3.186)    64.178 ns/int  primes=450525 l0=1528528
+  D      trial_div_small_B  B=31   qft_1round     -           3202.846 ms (IQR    3.114)   320.285 ns/int  primes=450525 l0=1528528
+  D      trial_div_small_B  B=53   mr_base2       -            344.706 ms (IQR    2.024)    34.471 ns/int  primes=450526 l0=1360893 FP=1
+  D      trial_div_small_B  B=53   mr_det7        -            937.387 ms (IQR    0.244)    93.739 ns/int  primes=450525 l0=1360893
+  D      trial_div_small_B  B=53   ebpsw_std      -            518.214 ms (IQR    0.347)    51.821 ns/int  primes=450525 l0=1360893
+  D      trial_div_small_B  B=53   khashin_std    -            648.024 ms (IQR   15.754)    64.802 ns/int  primes=450525 l0=1360893
+  D      trial_div_small_B  B=53   khashin_orig_std -            575.152 ms (IQR    0.243)    57.515 ns/int  primes=450525 l0=1360893
+  D      trial_div_small_B  B=53   qft_1round     -           3238.156 ms (IQR   10.093)   323.816 ns/int  primes=450525 l0=1360893
+  D      trial_div_small_B  B=149  mr_base2       -            302.077 ms (IQR    0.993)    30.208 ns/int  primes=450526 l0=1106255 FP=1
+  D      trial_div_small_B  B=149  mr_det7        -            889.800 ms (IQR    3.007)    88.980 ns/int  primes=450525 l0=1106255
+  D      trial_div_small_B  B=149  ebpsw_std      -            474.055 ms (IQR    0.213)    47.406 ns/int  primes=450525 l0=1106255
+  D      trial_div_small_B  B=149  khashin_std    -            536.284 ms (IQR    0.121)    53.628 ns/int  primes=450525 l0=1106255
+  D      trial_div_small_B  B=149  khashin_orig_std -            487.115 ms (IQR    5.479)    48.711 ns/int  primes=450525 l0=1106255
+  D      trial_div_small_B  B=149  qft_1round     -           3239.221 ms (IQR  145.171)   323.922 ns/int  primes=450525 l0=1106255
+  D      nibble_mod30       B=5    mr_base2       -            634.545 ms (IQR   19.488)    63.455 ns/int  primes=450526 l0=2666667 FP=1
+  D      nibble_mod30       B=5    mr_det7        -           1211.531 ms (IQR   46.356)   121.153 ns/int  primes=450525 l0=2666667
+  D      nibble_mod30       B=5    ebpsw_std      -            783.588 ms (IQR    3.064)    78.359 ns/int  primes=450525 l0=2666667
+  D      nibble_mod30       B=5    ebpsw_cross    mod30        808.980 ms (IQR   14.982)    80.898 ns/int  primes=450525 l0=2666667 jacobi_cut=61.4%
+  D      nibble_mod30       B=5    khashin_std    -           1120.924 ms (IQR    0.654)   112.092 ns/int  primes=450525 l0=2666667
+  D      nibble_mod30       B=5    khashin_cross  mod30       1110.460 ms (IQR    1.072)   111.046 ns/int  primes=450525 l0=2666667 jacobi_cut=77.0%
+  D      nibble_mod30       B=5    khashin_orig_std -           1046.559 ms (IQR    0.649)   104.656 ns/int  primes=450525 l0=2666667
+  D      nibble_mod30       B=5    khashin_orig_cross mod30       1034.714 ms (IQR    4.367)   103.471 ns/int  primes=450525 l0=2666667 jacobi_cut=94.4%
+  D      nibble_mod30       B=5    qft_1round     -           3274.731 ms (IQR    6.469)   327.473 ns/int  primes=450525 l0=2666667
+  D      nibble_mod210      B=7    mr_base2       -            546.677 ms (IQR    0.572)    54.668 ns/int  primes=450526 l0=2285715 FP=1
+  D      nibble_mod210      B=7    mr_det7        -           1122.320 ms (IQR    0.350)   112.232 ns/int  primes=450525 l0=2285715
+  D      nibble_mod210      B=7    ebpsw_std      -            700.491 ms (IQR    0.947)    70.049 ns/int  primes=450525 l0=2285715
+  D      nibble_mod210      B=7    ebpsw_cross    mod210       701.462 ms (IQR    0.241)    70.146 ns/int  primes=450525 l0=2285715 jacobi_cut=76.7%
+  D      nibble_mod210      B=7    khashin_std    -            999.682 ms (IQR    0.301)    99.968 ns/int  primes=450525 l0=2285715
+  D      nibble_mod210      B=7    khashin_cross  mod210       987.499 ms (IQR    0.062)    98.750 ns/int  primes=450525 l0=2285715 jacobi_cut=88.3%
+  D      nibble_mod210      B=7    khashin_orig_std -            909.641 ms (IQR    0.226)    90.964 ns/int  primes=450525 l0=2285715
+  D      nibble_mod210      B=7    khashin_orig_cross mod210       900.050 ms (IQR    3.375)    90.005 ns/int  primes=450525 l0=2285715 jacobi_cut=97.1%
+  D      nibble_mod210      B=7    qft_1round     -           3251.667 ms (IQR    7.395)   325.167 ns/int  primes=450525 l0=2285715
+
+all combinations agree on the prime count and XOR checksum; wrote /Users/yokotaeiji/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/results/bench_u64.csv (3044.8 s)

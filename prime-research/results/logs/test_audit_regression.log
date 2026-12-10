@@ -1,5 +1,5 @@
-# ~/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/test_audit_regression
-# started 2026-12-08T11:00:08+09:00
+# /Users/yokotaeiji/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/test_audit_regression
+# started 2026-12-10T16:32:21+09:00
 test_audit_regression (quick=0)
 [PASS] 1. Montgomery64 with n >= 2^63 (incl. 2^64-1, 2^63+1, 2^64-59)
        15000000 operand pairs x 7 operations vs unsigned __int128, mismatches=0
@@ -23,5 +23,27 @@ test_audit_regression (quick=0)
        432000 edits, mismatches=0
 [PASS] 6c. long strings (20..1300 digits) and their edits vs GMP gcd(n, 30) / gcd(n, 210)
        90000 cases, mismatches=0
+[PASS] 7a. weighted least squares recovers c, E, D from noise-free data (weights ~1e-17)
+       E=1.7e+06 D=2.99 R^2=1.000000000000000
+[PASS] 7b. scaling all weights by 1e17 changes neither coefficients, standard errors nor R^2
+       D=2.708729±0.176417 vs 2.708729±0.176417
+[PASS] 7c. equal-weight simple regression: slope and its standard error match the textbook formulas
+       slope=1.997619047619 (1.997619047619)  se=0.027800444267 (0.027800444267)
+[PASS] 7d. delta-method standard error of a ratio (with and without covariance)
+       se=0.707106781186548 (0.707106781186548), with cov=0.500000000000000 (0.5)
+[PASS] 7e. too few points, collinear columns and non-positive weights are rejected (ok = false)
+       
+[PASS] 8a. odd prime table up to 4e6: 283,145 primes, last 3,999,971, pi(1e6) and pi(2e6) match, agrees with trial division
+       size=283145 last=3999971 pi(1e6)-1=78497 pi(2e6)-1=148932, 260003 numbers vs trial division, wrong=0
+[PASS] 8b. clamp_bound clamps to [11, 3,999,971] (was [11, 999,983])
+       clamp(0)=11 clamp(1.5e6)=1500000 clamp(1e12)=3999971
+[PASS] 8c. generators with B = 1,999,993 and B = 3,999,971 return the smallest prime >= start (FN = 0)
+       1557 searches (start 0..200, around 2e6 and 4e6, random 256-bit), wrong=0, bound()=3999971
+[PASS] 9a. prod_{p<=B}(1-1/p) matches the direct product and Mertens' theorem; S(B) = k ln2 prod
+       max rel. diff=5.1e-14, prod*ln(B)*e^gamma at 4e6=0.999977, S(2048, 1e6)=57.69
+[PASS] 9b. corrected_cutoff solves B = E/(D + I/S(B)): I = 0 gives E/D, decreasing in I, clamped to [11, 3,999,971]
+       E/D=2333333 -> I=40: 1079247, max fixed-point residual=0.0e+00, 128-bit example 749.8 (E/D=892.9)
+[PASS] 9c. calibrate_E_D measures I > 0 and B*_corr = E/(D + I/S) < E/D (256-bit)
+       E=9084 ns D=0.587 ns I=3.17 ns/prime  E/D=15473  B*_corr=10309
 
-ALL PASSED (0 failure(s), 8.8 s)
+ALL PASSED (0 failure(s), 9.4 s)
