@@ -498,7 +498,8 @@ NEXTPRIME_STYLE = [
     ("proposal_mod30_only+ebpsw", "提案法 法30 単純置換", OI["vermillion"], ":", "x", 1.4),
     ("proposal_mod210_only+ebpsw", "提案法 法210 単純置換", OI["orange"], ":", "+", 1.4),
     ("hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer", "ハイブリッド L0+L1($B^*$) + EBPSW 層間", OI["purple"], "-", "D", 2.0),
-    ("hybrid_L0_mod210_L1_adaptive+khashin_crosslayer", "ハイブリッド + Khashin 層間", OI["gray"], "--", "P", 1.2),
+    ("hybrid_L0_mod210_L1_adaptive+khashin_crosslayer", "ハイブリッド + Khashin 奇素数版 層間", OI["gray"], "--", "P", 1.2),
+    ("hybrid_L0_mod210_L1_adaptive+khashin_orig_crosslayer", "ハイブリッド + Khashin 原論文版 層間", OI["gray"], "-", "X", 1.2),
 ]
 
 
@@ -535,7 +536,9 @@ def fig3(npd: pd.DataFrame, out: Path, prov: str) -> None:
                       arrowprops={"arrowstyle": "->", "lw": 0.6}, ha="left", va="center")
     if not dh.empty and len(ks) >= 3:
         y = float(dh.slowdown_vs_openssl_adaptive.iloc[0])
-        ax_b.annotate("L0+L1 で回復（$B = B^* = E/D$）", xy=(kmax, y), xytext=(ks[0], 0.52), fontsize=6.6,
+        # 3-A の CSV に B_star_corr の列があれば、ハイブリッドの上界は補正版 E/(D + I/S)（古い CSV では E/D）
+        blab = "$B = B^*_{\\mathrm{corr}}$" if "B_star_corr" in npd.columns else "$B = B^* = E/D$"
+        ax_b.annotate(f"L0+L1 で回復（{blab}）", xy=(kmax, y), xytext=(ks[0], 0.52), fontsize=6.6,
                       arrowprops={"arrowstyle": "->", "lw": 0.6}, ha="left", va="center")
     handles, labels = ax_a.get_legend_handles_labels()
     fig.legend(handles, labels, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 0.0), fontsize=6.6,
@@ -732,6 +735,10 @@ PHASES = [("ns_mr2", "底 2 の MR", OI["blue"], ""), ("ns_param_search", "パ�
           ("ns_lucas_or_frob", "Lucas / Frobenius", OI["sky"], "////")]
 BREAKDOWN_BARS = [("ebpsw", "none", "EBPSW 標準"), ("ebpsw", "mod210", "EBPSW 層間"),
                   ("khashin", "none", "Khashin 標準"), ("khashin", "mod210", "Khashin 層間")]
+# 3-C の CSV に Khashin 原論文版（family = khashin_orig）の行があるときの棒（奇素数版と名前で区別する）
+BREAKDOWN_BARS_ORIG = [("ebpsw", "none", "EBPSW 標準"), ("ebpsw", "mod210", "EBPSW 層間"),
+                       ("khashin", "none", "Khashin 奇素数版 標準"), ("khashin", "mod210", "Khashin 奇素数版 層間"),
+                       ("khashin_orig", "none", "Khashin 原論文版 標準"), ("khashin_orig", "mod210", "Khashin 原論文版 層間")]
 
 
 def fig5(bd: pd.DataFrame, out: Path, prov: str) -> None:
@@ -742,11 +749,14 @@ def fig5(bd: pd.DataFrame, out: Path, prov: str) -> None:
     ax_b = fig.add_subplot(gs[1, 0])
     ax_c = fig.add_subplot(gs[1, 1])
 
+    has_orig = bool((bd.family == "khashin_orig").any())
+    bars = BREAKDOWN_BARS_ORIG if has_orig else BREAKDOWN_BARS
+
     # (a) 100% 積み上げ（同じ判定法の標準版の合計を 100%）
-    nbar = len(BREAKDOWN_BARS)
+    nbar = len(bars)
     pos, labels = [], []
     for gi, k in enumerate(ks):
-        for bi, (fam, st, lab) in enumerate(BREAKDOWN_BARS):
+        for bi, (fam, st, lab) in enumerate(bars):
             r = bd[(bd.k == k) & (bd.family == fam) & (bd.state == st)]
             base = bd[(bd.k == k) & (bd.family == fam) & (bd.state == "none")]
             if r.empty or base.empty:
@@ -772,20 +782,21 @@ def fig5(bd: pd.DataFrame, out: Path, prov: str) -> None:
     panel_title(ax_a, "a", "段別の時間内訳")
 
     # (b) パラメータ探索の時間（絶対値）
-    w = 0.2
-    styles = [(OI["blue"], ""), (OI["blue"], "xxx"), (OI["orange"], ""), (OI["orange"], "xxx")]
-    for bi, ((fam, st, lab), (color, hatch)) in enumerate(zip(BREAKDOWN_BARS, styles)):
+    w = 0.8 / nbar
+    styles = [(OI["blue"], ""), (OI["blue"], "xxx"), (OI["orange"], ""), (OI["orange"], "xxx"), (OI["green"], ""),
+              (OI["green"], "xxx")]
+    for bi, ((fam, st, lab), (color, hatch)) in enumerate(zip(bars, styles)):
         vals = []
         for k in ks:
             r = bd[(bd.k == k) & (bd.family == fam) & (bd.state == st)]
             vals.append(float(r.iloc[0].ns_param_search) if not r.empty else np.nan)
-        ax_b.bar(np.arange(len(ks)) + (bi - 1.5) * w, vals, width=w, color=color, hatch=hatch, edgecolor="black",
+        ax_b.bar(np.arange(len(ks)) + (bi - (nbar - 1) / 2) * w, vals, width=w, color=color, hatch=hatch, edgecolor="black",
                  linewidth=0.4, label=lab)
     ax_b.set_xticks(np.arange(len(ks)), [str(k) for k in ks])
     ax_b.set_xlabel("ビット長 $k$")
     ax_b.set_ylabel("パラメータ探索 [ns/素数]")
     ax_b.grid(axis="x", visible=False)
-    ax_b.legend(fontsize=6.2, ncol=2, loc="upper left")
+    ax_b.legend(fontsize=5.6 if has_orig else 6.2, ncol=2, loc="upper left")
     ymax = np.nanmax(bd.ns_param_search.to_numpy(dtype=float))
     ax_b.set_ylim(0, ymax * 1.55)
     panel_title(ax_b, "b", "パラメータ探索の時間")
@@ -795,17 +806,29 @@ def fig5(bd: pd.DataFrame, out: Path, prov: str) -> None:
              ("ebpsw", "mod210", "EBPSW（法210 の状態）", OI["blue"], "-", "s"),
              ("khashin", "mod30", "Khashin（法30 の状態）", OI["orange"], "--", "^"),
              ("khashin", "mod210", "Khashin（法210 の状態）", OI["orange"], "-", "D")]
+    if has_orig:  # 線が 6 本・基準線が 3 本になるので、凡例が線に重ならないよう名前を短くする
+        lines = [("ebpsw", "mod30", "EBPSW 法30", OI["blue"], "--", "o"),
+                 ("ebpsw", "mod210", "EBPSW 法210", OI["blue"], "-", "s"),
+                 ("khashin", "mod30", "Khashin 奇素数版 法30", OI["orange"], "--", "^"),
+                 ("khashin", "mod210", "Khashin 奇素数版 法210", OI["orange"], "-", "D"),
+                 ("khashin_orig", "mod30", "Khashin 原論文版 法30", OI["green"], "--", "v"),
+                 ("khashin_orig", "mod210", "Khashin 原論文版 法210", OI["green"], "-", "P")]
     for fam, st, lab, color, ls, mk in lines:
         d = bd[(bd.family == fam) & (bd.state == st)].sort_values("k")
         ax_c.plot(d.k, 100 * d.jacobi_reduction_rate, color=color, ls=ls, marker=mk, label=lab,
                   mfc="white" if ls == "--" else color)
-    ax_c.axhline(75.0, color=OI["blue"], lw=0.7, ls=":", label="O(1) 即決率 75%（EBPSW, 法210）")
-    ax_c.axhline(87.5, color=OI["orange"], lw=0.7, ls=":", label="O(1) 即決率 87.5%（Khashin, 法210）")
+    if has_orig:
+        ax_c.axhline(75.0, color=OI["blue"], lw=0.7, ls=":", label="即決率 75%（EBPSW 法210）")
+        ax_c.axhline(87.5, color=OI["orange"], lw=0.7, ls=":", label="即決率 87.5%（奇素数版 法210）")
+        ax_c.axhline(96.875, color=OI["green"], lw=0.7, ls=":", label="即決率 96.875%（原論文版 法210）")
+    else:
+        ax_c.axhline(75.0, color=OI["blue"], lw=0.7, ls=":", label="O(1) 即決率 75%（EBPSW, 法210）")
+        ax_c.axhline(87.5, color=OI["orange"], lw=0.7, ls=":", label="O(1) 即決率 87.5%（Khashin, 法210）")
     log2_k_axis(ax_c, ks)
     ax_c.set_ylim(0, 100)
     ax_c.set_xlabel("ビット長 $k$")
     ax_c.set_ylabel("Jacobi 呼出の削減率 [%]")
-    ax_c.legend(fontsize=5.6, loc="lower center", ncol=2, columnspacing=0.8, handlelength=1.8)
+    ax_c.legend(fontsize=5.0 if has_orig else 5.6, loc="lower center", ncol=2, columnspacing=0.8, handlelength=1.8)
     panel_title(ax_c, "c", "Jacobi 記号の呼び出し削減率（標準版比）")
     n = int(bd.primes.iloc[0])
     fig.suptitle(f"層間連携の段別の時間内訳（確定素数 {n:,} 個／ビット長，CollectMetrics = true）", fontsize=9.5, y=1.0)
@@ -999,6 +1022,10 @@ def tab2(u64: pd.DataFrame, out: Path, prov: str, wl: str | None = None) -> None
 def tab3(npd: pd.DataFrame, cut: pd.DataFrame, out: Path, prov: str) -> None:
     ks = sorted(int(k) for k in cut.k.unique() if k in set(npd.k))
     fits, _ = cutoff_fits(cut)
+    # ハイブリッドの上界が補正版 B*_corr の 3-A（B_star_corr の列あり）なら、上界の列も B*_corr を出す
+    corr = "B_star_corr" in npd.columns and "B_star_corr" in cut.columns and cut.B_star_corr.notna().all()
+    bcol = "B_star_corr" if corr else "B_star_theory"
+    bhead = r"$B^{*}_{\mathrm{corr}}$" if corr else r"$B^{*} = E/D$"
     cols = [("gmp_nextprime_ref", None), ("openssl_sieve_adaptive+ebpsw", "o"), ("proposal_mod210_only+ebpsw", "p"),
             ("hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer", "h")]
     body = []
@@ -1013,7 +1040,7 @@ def tab3(npd: pd.DataFrame, cut: pd.DataFrame, out: Path, prov: str) -> None:
         c = cut[cut.k == k]
         bopt = c[c.is_opt == 1].B
         cells.append(tint(bopt.iloc[0]) if not bopt.empty else "--")
-        cells.append(tint(c.B_star_theory.iloc[0]))
+        cells.append(tint(c[bcol].iloc[0]))
         f = fits[fits.k == k]
         cells.append(tint(f.B_fit.iloc[0]) if not f.empty and bool(f.fit_ok.iloc[0]) else "--")
         body.append(" & ".join(cells) + r" \\")
@@ -1022,16 +1049,22 @@ def tab3(npd: pd.DataFrame, cut: pd.DataFrame, out: Path, prov: str) -> None:
         r"\cmidrule(lr){2-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}",
         # 長い見出しは 2 行に分けて列幅を抑える（11 列を本文幅に収めるため）
         r"$k$ & GMP & OpenSSL & 単純 & ハイブリッド & OpenSSL & 単純 & ハイブリッド & "
-        r"$B_{\mathrm{opt}}$ & $B^{*} = E/D$ & $B^{*}_{\mathrm{fit}}$ \\",
+        r"$B_{\mathrm{opt}}$ & " + bhead + r" & $B^{*}_{\mathrm{fit}}$ \\",
         r"{[bit]} & & 型 & 置換 & & 型 & 置換 & & & & \\",  # 行頭の [ は直前の \\ の省略可能引数と解釈されるので {} で囲む
     ]
     starts = npd[npd.k.isin(ks)].groupby("k").starts.first()
     notes = [
         r"探索時間は固定シードの開始点（" + ", ".join(f"{k} bit: {tint(starts[k])} 点" for k in ks) +
         r"）から次の素数を見つけるまでの平均。GMP は mpz\_nextprime，OpenSSL 型はビット長の表の上界の増分篩 + EBPSW，"
-        r"単純置換は法210 のニブル走査のみ + EBPSW，ハイブリッドは L0（法210）+ L1（$B = B^*$）+ EBPSW 層間連携。",
-        r"$B_{\mathrm{opt}}$ は上界の掃引（実験 3-B）で探索時間が最小の格子点，$B^{*} = E/D$ は底 2 の MR 1 回の時間 $E$ と"
-        r"単精度の剰余チェック 1 回の時間 $D$ の比，$B^{*}_{\mathrm{fit}}$ は掃引の時間を $c + E\cdot(\text{後段呼出}) + D\cdot(\text{チェック数})$ に"
+        r"単純置換は法210 のニブル走査のみ + EBPSW，ハイブリッドは L0（法210）+ L1（$B = " +
+        (r"B^{*}_{\mathrm{corr}}" if corr else r"B^*") + r"$）+ EBPSW 層間連携。",
+        r"$B_{\mathrm{opt}}$ は上界の掃引（実験 3-B）で探索時間が最小の格子点，" +
+        (r"$B^{*}_{\mathrm{corr}} = E/(D + I/S)$ は底 2 の MR 1 回の時間 $E$，単精度の剰余チェック 1 回の時間 $D$，"
+         r"L1 の素数 1 個あたりの初期剰余の計算時間 $I$，探索 1 回あたりに L1 を通り抜ける候補の数 $S$ から求めた補正版の理論値"
+         r"（補正前の $E/D$ は表 \ref{tab:cutoff_model}）"
+         if corr else
+         r"$B^{*} = E/D$ は底 2 の MR 1 回の時間 $E$ と単精度の剰余チェック 1 回の時間 $D$ の比") +
+        r"，$B^{*}_{\mathrm{fit}}$ は掃引の時間を $c + E\cdot(\text{後段呼出}) + D\cdot(\text{チェック数})$ に"
         r"相対誤差の重み付き最小二乗で当てはめた値（標準誤差が 25\% を超えるか当てはめが成り立たない場合は --。表 \ref{tab:cutoff_model} も参照）。",
     ]
     write_table(out, r"64bit 域外での次の素数の探索と最適な篩の上界", "tab:bigint_comparison", "rrrrrrrrrrr", header, body,
