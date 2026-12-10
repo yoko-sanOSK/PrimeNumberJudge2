@@ -430,10 +430,13 @@ U64_BACKENDS = [
     ("mr_det7", "MR\n決定的 7 底"),
     ("ebpsw_std", "EBPSW\n標準"),
     ("ebpsw_cross", "EBPSW\n層間連携"),
-    ("khashin_std", "Khashin\n標準"),
-    ("khashin_cross", "Khashin\n層間連携"),
+    ("khashin_std", "Khashin\n奇素数版"),
+    ("khashin_cross", "Khashin 奇素数版\n層間連携"),
+    ("khashin_orig_std", "Khashin\n原論文版"),
+    ("khashin_orig_cross", "Khashin 原論文版\n層間連携"),
     ("qft_1round", "QFT\n1 回"),
 ]
+U64_PAIR_SHADED = (2, 6)  # 背景を塗る「標準版と層間連携版」の組の先頭（U64_BACKENDS の添字。隣の組と交互に塗る）
 
 
 def u64_workload_title(df: pd.DataFrame, wl: str) -> str:
@@ -468,18 +471,18 @@ def fig2(u64: pd.DataFrame, out: Path, prov: str) -> None:
                 errs.append(thr * (float(r.iqr_ms) / 2) / r.median_ms if r.median_ms > 0 else 0.0)
             ax.bar(x + (j - (nb - 1) / 2) * w, vals, width=w, color=color, hatch=hatch, edgecolor="black",
                    linewidth=0.4, label=lab, yerr=errs, error_kw={"elinewidth": 0.6, "capsize": 1.5, "ecolor": "black"})
-        for k in (2, 4):  # 標準版と層間連携版の組を背景で示す
+        for k in U64_PAIR_SHADED:  # 標準版と層間連携版の組を背景で示す（組が隣り合うので 1 組おきに塗る）
             ax.axvspan(k - 0.5, k + 1.5, color="0.93", zorder=0, lw=0)
-        ax.set_xticks(x, [b[1] for b in U64_BACKENDS], fontsize=6.8)
+        ax.set_xticks(x, [b[1] for b in U64_BACKENDS], fontsize=6.2)
         ax.set_xlim(-0.5, len(U64_BACKENDS) - 0.5)
         ax.set_ylabel("スループット\n[$10^6$ 整数/s]")
         ax.grid(axis="x", visible=False)
         trials = int(d.trials.iloc[0])
         panel_title(ax, label, f"{u64_workload_title(d, wl)}（中央値，誤差棒は IQR/2，{trials} 試行）")
     axes[0, 0].legend(ncol=5, loc="lower left", bbox_to_anchor=(0.0, 1.13), fontsize=6.8, columnspacing=1.0)
-    fig.text(0.99, 0.005, "灰色の背景：同じ判定法の標準版と層間連携版（層間連携版は前段のニブル状態を使うため法30/210 とのみ組み合わせる）",
+    fig.text(0.99, 0.005, "灰・白・灰の帯：同じ判定法の標準版と層間連携版の組（層間連携版は前段のニブル状態を使うため法30/210 とのみ組み合わせる）",
              ha="right", va="bottom", fontsize=6.2)
-    fig.tight_layout(h_pad=1.2)
+    fig.tight_layout(h_pad=1.2, rect=(0, 0.018, 1, 1))
     savefig(fig, out, "fig2 u64 pipeline comparison", prov)
 
 
@@ -943,11 +946,15 @@ def tab1(nib: pd.DataFrame, out: Path, prov: str) -> None:
                 colsep="4pt")
 
 
-def tab2(u64: pd.DataFrame, out: Path, prov: str) -> None:
-    wl = "B" if "B" in set(u64.workload) else "A"
+def tab2(u64: pd.DataFrame, out: Path, prov: str, wl: str | None = None) -> None:
+    # wl を省くと 2^64 直下（B）、なければ連続走査（A）。wl = "D" で 2^32 直下の表（tab2b）を作る
+    if wl is None:
+        wl = "B" if "B" in set(u64.workload) else "A"
     d = u64[u64.workload == wl]
     backends = [("mr_det7", "MR（決定的 7 底）"), ("ebpsw_std", "EBPSW 標準"), ("ebpsw_cross", "EBPSW 層間連携"),
-                ("khashin_std", "Khashin 標準"), ("khashin_cross", "Khashin 層間連携"), ("qft_1round", "QFT 1 回")]
+                ("khashin_std", "Khashin 奇素数版 標準"), ("khashin_cross", "Khashin 奇素数版 層間連携"),
+                ("khashin_orig_std", "Khashin 原論文版 標準"), ("khashin_orig_cross", "Khashin 原論文版 層間連携"),
+                ("qft_1round", "QFT 1 回")]
     prefs = [("odd_only", 2, "奇数のみ"), ("trial_div_210", 7, r"試し割り（$\le 7$）"), ("nibble_mod30", 5, "ニブル 法30"),
              ("nibble_mod210", 7, "ニブル 法210")]
     body = []
@@ -969,9 +976,10 @@ def tab2(u64: pd.DataFrame, out: Path, prov: str) -> None:
         if bi < len(backends) - 1:
             body.append(r"\addlinespace[2pt]")
     r0 = d.iloc[0]
-    if wl == "B":
-        rng = r"$[2^{64} - " + tint(int(r0.hi) - int(r0.lo) + 1) + r",\ 2^{64} - 1]$"
-        caption = r"64bit 域（$2^{64}$ 近傍）での前段 $\times$ 後段の比較"
+    if wl in ("B", "D"):
+        top = "64" if wl == "B" else "32"
+        rng = r"$[2^{" + top + r"} - " + tint(int(r0.hi) - int(r0.lo) + 1) + r",\ 2^{" + top + r"} - 1]$"
+        caption = r"64bit 域（$2^{" + top + r"}$ 近傍）での前段 $\times$ 後段の比較"
     else:
         rng = r"$[11,\ " + tint(r0.hi) + r"]$"
         caption = r"64bit 域での前段 $\times$ 後段の比較（$2^{64}$ 近傍のデータがないため連続走査 A）"
@@ -981,8 +989,11 @@ def tab2(u64: pd.DataFrame, out: Path, prov: str) -> None:
         f"範囲 {rng} の全整数を走査（{tint(r0.integers)} 個，素数 {tint(r0.total_primes)} 個），{int(r0.trials)} 試行の中央値。",
         r"層間連携版は前段のニブル状態（CrossLayerState）を使うため，法30 / 法210 の前段とだけ組み合わせる。",
         r"Jacobi 省略率は，パラメータ探索で必要な Jacobi 記号のうち状態から $O(1)$ で決めて計算を省いた割合。",
+        r"Khashin の奇素数版は $c$ を奇素数に限り $z = 1 + \sqrt{c}$，原論文版は $c = -1, 2, 3, 5, \dots$ で"
+        r" $c = -1, 2$ のとき $z = 2 + \sqrt{c}$（Khashin 2018/2020，Def.~2.1）。",
     ]
-    write_table(out, caption, "tab:u64_summary", "llrrrr", header, body, notes, prov)
+    label = "tab:u64_summary" if wl != "D" else "tab:u64_summary_2_32"
+    write_table(out, caption, label, "llrrrr", header, body, notes, prov)
 
 
 def tab3(npd: pd.DataFrame, cut: pd.DataFrame, out: Path, prov: str) -> None:
@@ -1170,6 +1181,9 @@ def main() -> int:
          lambda: tab5(data["cutoff"], tab_dir / "tab5_cutoff_model.tex", prov)),
     ]
     failed = []
+    if data["u64"] is not None and "D" in set(data["u64"].workload):  # 2^32 直下（D）は計測したときだけ
+        jobs.append(("tab2b", tab_dir / "tab2b_u64_summary_2_32.tex", ["u64"],
+                     lambda: tab2(data["u64"], tab_dir / "tab2b_u64_summary_2_32.tex", prov, wl="D")))
     for name, path, needs, fn in jobs:
         if any(data[n] is None for n in needs):
             print(f"  [skip] {name}: missing {', '.join(CSV_FILES[n] for n in needs if data[n] is None)}")
