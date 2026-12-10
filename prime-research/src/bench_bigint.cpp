@@ -5,12 +5,16 @@
 //   3-A  bigint_nextprime_comparison.csv
 //        k ∈ {65, 128, 256, 512, 1024, 2048} bit、固定シードの開始点 200 個（2048bit は 50 個）から次の素数を
 //        見つけるまでの総時間・L2 の呼び出し回数を方式ごとに比べる。全方式の答えを mpz_nextprime と照合する。
-//        仕様の 8 方式（in_spec = 1）に、差の要因を切り分けるための 4 方式（in_spec = 0）を加える：
+//        仕様の 9 方式（in_spec = 1。Khashin は奇素数版と原論文版の両方）に、差の要因を切り分けるための 5 方式
+//        （in_spec = 0）を加える：
 //          mod210_fold105+ebpsw                        : 提案法の単発判定版（法 105 の畳み込み）を 1 個ずつ
-//          openssl_sieve_Bstar+ebpsw                   : OpenSSL 型の篩を B* まで（上界の効果）
+//          openssl_sieve_Bstar+ebpsw                   : OpenSSL 型の篩を B*_corr まで（上界の効果）
 //          hybrid_L0_mod210_L1_openssl_bound+ebpsw_crosslayer : OpenSSL と同じ上界のハイブリッド（L0 の効果）
+//          hybrid_L0_mod210_L1_ED+ebpsw_crosslayer     : 上界を補正前の E/D にしたハイブリッド（補正の効果）
 //          hybrid_L0_mod210_L1_adaptive+mr2_khashin_crosslayer : 底 2 の MR の後に Khashin
-//        "adaptive" の上界は、OpenSSL がビット長の表（openssl_bound_for_bits）、ハイブリッドが実測の B* = E/D。
+//        "adaptive" の上界は、OpenSSL がビット長の表（openssl_bound_for_bits）、ハイブリッドがその場で測った
+//        補正版 B*_corr = E/(D + I/S)（3-B と同じ式）。CSV の B_star_theory は従来どおり E/D、I_ns と B_star_corr に
+//        補正版の値を記録する。上界はどちらも素数表の上限 3,999,971 で頭打ちにする（clamp_bound）。
 //        gmp_nextprime_ref の L2 呼び出し回数などは GMP の内部で観測できないため −1 とする。
 //
 //   3-B  bigint_cutoff_sweep.csv
@@ -385,6 +389,8 @@ void experiment_A(Ctx& ctx, const std::filesystem::path& out) {
                         "E_ns",
                         "D_ns",
                         "B_star_theory",
+                        "I_ns",
+                        "B_star_corr",
                         "agrees"});
     std::printf("\n=== 3-A next-prime comparison -> %s\n", out.string().c_str());
     const std::vector<unsigned long> ks = {65, 128, 256, 512, 1024, 2048};
@@ -396,9 +402,11 @@ void experiment_A(Ctx& ctx, const std::filesystem::path& out) {
         Stopwatch sw_k;
         const StartSet s(k, n, ctx.seed * 1000003 + k);
         const EDCalibration& cal = ctx.calibration(k);
-        const std::uint64_t Bstar = clamp_bound(cal.B_star());
+        const std::uint64_t Bstar = clamp_bound(cal.B_star());  // 補正前の E/D（要因の切り分け用）
+        const std::uint64_t Bcorr = clamp_bound(cal.B_star_corr());  // ハイブリッドの上界 E/(D + I/S)
         const std::uint64_t Bossl = openssl_bound_for_bits(k);
         const std::uint64_t Bstar_p = largest_prime_le(Bstar);
+        const std::uint64_t Bcorr_p = largest_prime_le(Bcorr);
         using P53 = PerCandidateFilterGenerator<filter_gmp_primorial53>;
         using F34 = PerCandidateFilterGenerator<filter_gmp_word_folding_34lsub1>;
         using F105 = PerCandidateFilterGenerator<filter_mod210_single_word_folding>;
@@ -419,23 +427,29 @@ void experiment_A(Ctx& ctx, const std::filesystem::path& out) {
             std::make_unique<GenRunner<F34>>(L2Kind::EbpswStd, false));
         add({"openssl_sieve_adaptive+ebpsw", true, "odd", "incremental_sieve(openssl_table)", Bossl, "ebpsw"},
             std::make_unique<GenRunner<IncrementalSieveOpenSSL>>(L2Kind::EbpswStd, false, Bossl));
-        add({"hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer", true, "nibble_mod210", "L1_incremental(B*=E/D)", Bstar_p,
-             "ebpsw_crosslayer"},
-            std::make_unique<GenRunner<HybridL0L1Generator>>(L2Kind::EbpswCross, true, Bstar, true));
-        add({"hybrid_L0_mod210_L1_adaptive+khashin_crosslayer", true, "nibble_mod210", "L1_incremental(B*=E/D)", Bstar_p,
-             "khashin_crosslayer"},
-            std::make_unique<GenRunner<HybridL0L1Generator>>(L2Kind::KhashinCross, true, Bstar, true));
+        add({"hybrid_L0_mod210_L1_adaptive+ebpsw_crosslayer", true, "nibble_mod210", "L1_incremental(B*corr=E/(D+I/S))",
+             Bcorr_p, "ebpsw_crosslayer"},
+            std::make_unique<GenRunner<HybridL0L1Generator>>(L2Kind::EbpswCross, true, Bcorr, true));
+        add({"hybrid_L0_mod210_L1_adaptive+khashin_crosslayer", true, "nibble_mod210", "L1_incremental(B*corr=E/(D+I/S))",
+             Bcorr_p, "khashin_crosslayer"},
+            std::make_unique<GenRunner<HybridL0L1Generator>>(L2Kind::KhashinCross, true, Bcorr, true));
+        add({"hybrid_L0_mod210_L1_adaptive+khashin_orig_crosslayer", true, "nibble_mod210",
+             "L1_incremental(B*corr=E/(D+I/S))", Bcorr_p, "khashin_orig_crosslayer"},
+            std::make_unique<GenRunner<HybridL0L1Generator>>(L2Kind::KhashinOrigCross, true, Bcorr, true));
         // ---- 要因の切り分け（仕様外）----
         add({"mod210_fold105+ebpsw", false, "odd", "fold_105_per_candidate", 7, "ebpsw"},
             std::make_unique<GenRunner<F105>>(L2Kind::EbpswStd, false));
-        add({"openssl_sieve_Bstar+ebpsw", false, "odd", "incremental_sieve(B*=E/D)", Bstar_p, "ebpsw"},
-            std::make_unique<GenRunner<IncrementalSieveOpenSSL>>(L2Kind::EbpswStd, false, Bstar));
+        add({"openssl_sieve_Bstar+ebpsw", false, "odd", "incremental_sieve(B*corr=E/(D+I/S))", Bcorr_p, "ebpsw"},
+            std::make_unique<GenRunner<IncrementalSieveOpenSSL>>(L2Kind::EbpswStd, false, Bcorr));
         add({"hybrid_L0_mod210_L1_openssl_bound+ebpsw_crosslayer", false, "nibble_mod210", "L1_incremental(openssl_table)",
              Bossl, "ebpsw_crosslayer"},
             std::make_unique<GenRunner<HybridL0L1Generator>>(L2Kind::EbpswCross, true, Bossl, true));
-        add({"hybrid_L0_mod210_L1_adaptive+mr2_khashin_crosslayer", false, "nibble_mod210", "L1_incremental(B*=E/D)", Bstar_p,
-             "mr2+khashin_crosslayer"},
-            std::make_unique<GenRunner<HybridL0L1Generator>>(L2Kind::Mr2KhashinCross, true, Bstar, true));
+        add({"hybrid_L0_mod210_L1_ED+ebpsw_crosslayer", false, "nibble_mod210", "L1_incremental(B*=E/D)", Bstar_p,
+             "ebpsw_crosslayer"},
+            std::make_unique<GenRunner<HybridL0L1Generator>>(L2Kind::EbpswCross, true, Bstar, true));
+        add({"hybrid_L0_mod210_L1_adaptive+mr2_khashin_crosslayer", false, "nibble_mod210", "L1_incremental(B*corr=E/(D+I/S))",
+             Bcorr_p, "mr2+khashin_crosslayer"},
+            std::make_unique<GenRunner<HybridL0L1Generator>>(L2Kind::Mr2KhashinCross, true, Bcorr, true));
         const std::vector<RunStats> stats = measure_interleaved(runners, s, trials);
         for (std::size_t i = 0; i < rows.size(); ++i) rows[i].r = stats[i];
 
@@ -446,8 +460,10 @@ void experiment_A(Ctx& ctx, const std::filesystem::path& out) {
             t_best = std::min(t_best, r.r.total_ns);
         }
         const double dn = static_cast<double>(n);
-        std::printf("  k=%-4lu starts=%-3zu trials=%d  E=%.0f ns D=%.2f ns B*=%.0f (L1 bound %llu, openssl %llu)\n", k, n,
-                    trials, cal.E_ns, cal.D_ns, cal.B_star(), (unsigned long long)Bstar, (unsigned long long)Bossl);
+        std::printf("  k=%-4lu starts=%-3zu trials=%d  E=%.0f ns D=%.2f ns I=%.2f ns B*=E/D=%.0f B*corr=%.0f "
+                    "(L1 bound %llu, E/D bound %llu, openssl %llu)\n",
+                    k, n, trials, cal.E_ns, cal.D_ns, cal.I_ns, cal.B_star(), cal.B_star_corr(), (unsigned long long)Bcorr,
+                    (unsigned long long)Bstar, (unsigned long long)Bossl);
         for (const RowA& r : rows) {
             const bool obs = r.r.l2_calls >= 0;
             csv.write_row(k, r.method, r.in_spec ? 1 : 0, r.l0, r.filter, r.B, r.l2, n, r.r.trials, fx(r.r.total_ns / 1e6, 4),
@@ -456,7 +472,7 @@ void experiment_A(Ctx& ctx, const std::filesystem::path& out) {
                           obs ? fx(static_cast<double>(r.r.examined) / dn, 3) : std::string("-1"),
                           obs ? fx(static_cast<double>(r.r.l1_checks) / dn, 3) : std::string("-1"), fx(r.r.total_ns / t_ossl, 4),
                           fx(r.r.total_ns / t_gmp, 4), fx(r.r.total_ns / t_best, 4), fx(cal.E_ns, 1), fx(cal.D_ns, 3),
-                          fx(cal.B_star(), 1), r.r.agrees ? 1 : 0);
+                          fx(cal.B_star(), 1), fx(cal.I_ns, 3), fx(cal.B_star_corr(), 1), r.r.agrees ? 1 : 0);
             std::printf("    %-52s %10.3f ms  x%-7.3f vs openssl  L2/search %8s %s\n", r.method.c_str(), r.r.total_ns / 1e6,
                         r.r.total_ns / t_ossl, obs ? fx(static_cast<double>(r.r.l2_calls) / dn, 1).c_str() : "n/a",
                         r.r.agrees ? "" : "  ** MISMATCH **");
