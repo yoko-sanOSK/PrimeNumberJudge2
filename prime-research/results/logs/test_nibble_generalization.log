@@ -1,0 +1,23 @@
+# /Users/yokotaeiji/Documents/ClaudeCode/PrimeNumberSpace/PrimeNumberJudge2-fullbench/prime-research/build/test_nibble_generalization
+# started 2026-12-10T16:32:31+09:00
+[PASS] (i)(ii) per-prime rule: p = 3 removes 2 bits in 2 classes; every p >= 7 removes 1 bit in exactly 4 classes
+       p=3: classes losing 0/1/2 bits = 1/0/2  p=7: classes losing 0/1/2 bits = 3/4/0  p=11: classes losing 0/1/2 bits = 7/4/0  p=13: classes losing 0/1/2 bits = 9/4/0  
+[PASS] (iv) mod 30: bits per period == 4*prod(p-1)
+       8 bits in 3 decades = 8/3 = 2.666667 bit/decade; decades with 0/1/2/3/4 free bits: 0/0/2/0/1
+[PASS] (iii) mod 30: mask bit set <=> gcd(n, M) = 1 for all n <= N; FN = 0 for primes > max P
+       N = 100000000: gcd mismatches 0, CRT (table vs AND of per-prime masks) mismatches 0, FN 0, TP 5761451, FP 20905213, precision 21.6054%
+[PASS] (iv) mod 210: bits per period == 4*prod(p-1)
+       48 bits in 21 decades = 16/7 = 2.285714 bit/decade; decades with 0/1/2/3/4 free bits: 0/4/10/4/3
+[PASS] (iii) mod 210: mask bit set <=> gcd(n, M) = 1 for all n <= N; FN = 0 for primes > max P
+       N = 100000000: gcd mismatches 0, CRT (table vs AND of per-prime masks) mismatches 0, FN 0, TP 5761451, FP 17095690, precision 25.2064%
+[PASS] (iv) mod 2310: bits per period == 4*prod(p-1)
+       480 bits in 231 decades = 160/77 = 2.077922 bit/decade; decades with 0/1/2/3/4 free bits: 4/60/102/44/21
+[PASS] (iii) mod 2310: mask bit set <=> gcd(n, M) = 1 for all n <= N; FN = 0 for primes > max P
+       N = 100000000: gcd mismatches 0, CRT (table vs AND of per-prime masks) mismatches 0, FN 0, TP 5761450, FP 15017770, precision 27.7270%
+[PASS] (iv) mod 30030: bits per period == 4*prod(p-1)
+       5760 bits in 3003 decades = 1920/1001 = 1.918082 bit/decade; decades with 0/1/2/3/4 free bits: 112/924/1254/524/189
+[PASS] (iii) mod 30030: mask bit set <=> gcd(n, M) = 1 for all n <= N; FN = 0 for primes > max P
+       N = 100000000: gcd mismatches 0, CRT (table vs AND of per-prime masks) mismatches 0, FN 0, TP 5761449, FP 13419370, precision 30.0376%
+[PASS] mod 210: composed mask == MASK_MOD3 & MASK_MOD7 (the table used by the scanner)
+
+ALL PASSED (0 failure(s), 1.6 s)

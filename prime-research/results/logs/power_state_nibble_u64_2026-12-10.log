@@ -1,0 +1,507 @@
+python3: /opt/anaconda3/bin/python3
+=== 2026-12-10T16:31:19+0900 before wait
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	98%; discharging; 9:37 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.38 2.80 4.75 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+load settled: load1=2.38 after 0 s
+=== 2026-12-10T16:31:19+0900 start (run_all_benchmarks --mode full --cooldown 10 --only nibble,u64)
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	98%; discharging; 9:37 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.38 2.80 4.75 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:32:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	98%; discharging; 9:27 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.64 2.79 4.61 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:33:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	98%; discharging; 9:17 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.46 2.69 4.45 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:34:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	98%; discharging; 9:07 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.77 2.73 4.34 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:35:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	98%; discharging; 8:57 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.10 2.88 4.28 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:36:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	98%; discharging; 8:47 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.66 2.79 4.15 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:37:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	97%; discharging; 8:27 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.06 2.85 4.08 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:38:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	97%; discharging; 8:17 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.95 3.16 4.11 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:39:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	97%; discharging; 8:07 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.51 3.17 4.05 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:40:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	96%; discharging; 7:57 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.67 2.99 3.92 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:41:19+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	96%; discharging; 7:47 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.28 3.12 3.90 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:42:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	95%; discharging; 7:27 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.32 3.17 3.87 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:43:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	95%; discharging; 7:17 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.08 3.17 3.82 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:44:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	95%; discharging; 7:07 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.10 3.19 3.78 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:45:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	94%; discharging; 6:57 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.31 3.23 3.76 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:46:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	94%; discharging; 6:47 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.43 3.01 3.64 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:47:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	94%; discharging; 6:37 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.08 2.78 3.51 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:48:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	93%; discharging; 6:17 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.52 2.77 3.45 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:49:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	93%; discharging; 6:07 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.45 2.69 3.37 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:50:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	93%; discharging; 5:57 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 5.61 3.41 3.58 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:51:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	93%; discharging; 5:47 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.42 3.18 3.48 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:52:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	92%; discharging; 5:46 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.84 3.31 3.51 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:53:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	92%; discharging; 5:44 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.71 3.05 3.40 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:54:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	92%; discharging; 5:34 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.47 2.92 3.32 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:55:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	92%; discharging; 5:24 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.17 2.75 3.23 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:56:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	91%; discharging; 5:23 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.18 2.67 3.17 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:57:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	91%; discharging; 5:13 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.76 2.75 3.16 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:58:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	91%; discharging; 5:23 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.66 2.71 3.12 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T16:59:20+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	90%; discharging; 5:38 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.33 2.62 3.05 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:00:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	90%; discharging; 5:38 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.85 2.70 3.05 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:01:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	90%; discharging; 5:32 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.44 2.62 2.99 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:02:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	90%; discharging; 5:26 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.20 2.50 2.92 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:03:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	89%; discharging; 5:36 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 1.95 2.36 2.84 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:04:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	89%; discharging; 5:28 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.19 2.34 2.80 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:05:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	89%; discharging; 5:30 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.27 2.35 2.77 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:06:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	89%; discharging; 5:25 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.00 2.25 2.70 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:07:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	88%; discharging; 5:15 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.25 2.29 2.69 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:08:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	88%; discharging; 5:25 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.18 2.27 2.65 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:09:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	88%; discharging; 5:15 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.64 2.37 2.66 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:10:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	88%; discharging; 5:05 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.60 2.42 2.66 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:11:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	87%; discharging; 5:15 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.79 2.48 2.66 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:12:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	87%; discharging; 5:18 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.38 2.42 2.63 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:13:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	87%; discharging; 5:08 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.36 2.39 2.60 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:14:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	86%; discharging; 5:07 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.50 2.65 2.67 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:15:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	86%; discharging; 4:58 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.74 2.59 2.65 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:16:21+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	86%; discharging; 4:48 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.32 2.50 2.61 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:17:22+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	85%; discharging; 4:48 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.31 2.48 2.59 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:18:22+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	85%; discharging; 4:38 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 3.02 2.65 2.65 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:19:22+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	85%; discharging; 4:28 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.69 2.63 2.64 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:20:22+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	84%; discharging; 4:27 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.82 2.68 2.66 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:21:22+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	84%; discharging; 4:31 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.46 2.57 2.62 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:22:22+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	84%; discharging; 4:30 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.69 2.61 2.62 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:23:22+0900 periodic
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	84%; discharging; 4:40 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.38 2.54 2.59 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:23:34+0900 run finished rc=0
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	83%; discharging; 4:46 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.45 2.54 2.59 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+=== 2026-12-10T17:23:43+0900 end (analyze_and_plot rc=0)
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=38928483)	83%; discharging; 4:46 remaining present: true
+lid closed: "AppleClamshellState" = No
+lowpowermode: 0
+loadavg: { 2.49 2.55 2.60 }
+therm: Note: No thermal warning level has been recorded
+therm: Note: No performance warning level has been recorded
+therm: Note: No CPU power status has been recorded
+RUN_START=2026-12-10T16:31:19+0900 RC=0 ARC=0

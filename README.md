@@ -97,7 +97,7 @@ prime-research/
 ├── tests/        test_u64_correctness.cpp, test_bigint_correctness.cpp, test_audit_regression.cpp,
 │                 test_nibble_generalization.cpp
 ├── scripts/      run_all_benchmarks.py（一括実行）, analyze_and_plot.py（図表の生成）
-└── results/      本番計測の CSV、figures/（PDF の図 6 点）、tables/（booktabs の表 5 点）
+└── results/      本番計測の CSV、figures/（PDF の図 6 点）、tables/（booktabs の表 6 点）
 ```
 
 ### 必要な環境
@@ -166,18 +166,19 @@ python3 scripts/analyze_and_plot.py --results-dir results   # 本番の結果を
 
 - `run_all_benchmarks.py` は、先に 4 本のテストを実行し、1 つでも失敗したらベンチマークを始めずに止まります。
   ベンチマークの間には `--cooldown` 秒（既定 5 秒）待ち、実行環境（CPU・OS・コンパイラ・GMP・git commit・各段の時間）を `env_metadata.json` に記録します。
-- `analyze_and_plot.py` は `figures/` に PDF の図 6 点（フォント埋め込み、カラーユニバーサルデザイン）、`tables/` に booktabs 形式の LaTeX の表 5 点を出力します。表を `\input` する論文のプリアンブルには `\usepackage{booktabs}` と `\usepackage{amsmath}` が必要です。`\usepackage{graphicx}` もあれば、本文幅より広い表だけを自動で本文幅に縮めます（LuaLaTeX の ltjsarticle / jlreq、10〜12pt で確認）。
+- `analyze_and_plot.py` は `figures/` に PDF の図 6 点（フォント埋め込み、カラーユニバーサルデザイン）、`tables/` に booktabs 形式の LaTeX の表 6 点を出力します（表 2b は $2^{32}$ 直下 D のデータがあるときだけ）。表を `\input` する論文のプリアンブルには `\usepackage{booktabs}` と `\usepackage{amsmath}` が必要です。`\usepackage{graphicx}` もあれば、本文幅より広い表だけを自動で本文幅に縮めます（LuaLaTeX の ltjsarticle / jlreq、10〜12pt で確認）。
 
 ### 主な結果
 
-`results/` の本番データ（共有クラウド VM、Xeon 2.3 GHz・4 vCPU）からの要約です。図は `results/figures/`、表は `results/tables/` にあります。
+`results/` の本番データからの要約です。64bit 域の 3 行と Khashin 原論文版の行は Apple M2（MacBook Air、2026-12-10、commit d401237）での値、そのほかの時間の値は以前の共有クラウド VM（Xeon 2.3 GHz・4 vCPU）での値です。図は `results/figures/`、表は `results/tables/` にあります。
 
 | 観点 | 結果 |
 |---|---|
 | 法 210 への拡張 | 固定長の符号長 8/3 → 16/7 bit/decade、実測エントロピー 2.4241 → 2.1868。偽陽性 18.2% 減、FN = 0（$N = 10^8$ の全数） |
-| 64bit 域・データ構造として | 16 decade を 64bit 語で並列照合すると `vector<bool>` 比 70.9〜78.4 倍。篩表のメモリは 40% |
-| 64bit 域・前段フィルタとして | 3, 5, 7 の試し割りと同等〜数%速いが、上界 53 の試し割りより遅い（$[11, 10^7]$） |
-| 層間連携 | Jacobi 記号の呼び出しを EBPSW で 76〜77%、Khashin で 87〜88% 削減（法 210）。ただし判定全体の時間への効果は誤差の範囲 |
+| 64bit 域・データ構造として | 16 decade を 64bit 語で並列照合すると `vector<bool>` 比 50〜55 倍、奇数のみ 1bit 表より 1.13〜1.18 倍速い。ただし法 30 ホイールのバイト表より 2.0 倍（法 210）〜5.1 倍（法 30）遅い（$N = 10^8$）。メモリはニブル 5.0 MB、奇数のみ 6.25 MB、ホイール 3.33 MB |
+| 64bit 域・前段フィルタとして | ニブル法 210 は 3, 5, 7 の試し割りに比べ、$[11, 10^8]$ で 2〜9% 速く、$2^{32}$・$2^{64}$ 直下では 5% 速い〜7% 遅い。上界 149 の試し割りより 1.2〜2.1 倍遅い（QFT 以外） |
+| 層間連携 | Jacobi 記号の呼び出しを EBPSW で 77%、Khashin 奇素数版で 88%、原論文版で 97% 削減（法 210）。判定全体の時間の差は −1.8〜+3.2% で、計測のばらつきと同程度 |
+| Khashin 原論文版 | $[3, 2^{32}]$ の全奇数で擬素数 0（`verify_khashin`）。ニブル法 210 の前段と組むと奇素数版より 4〜13% 速いが、奇数のみの前段では 1.4〜1.5 倍遅い（$c = -1, 2$ で止まると、3 の倍数を Jacobi 記号 0 で落とせないため） |
 | 64bit 域外・単純置換 | 前段を法 30 / 法 210 だけにすると、OpenSSL 型篩より 1.3〜3.6 倍遅い（65〜2048bit） |
 | 最適な上界 | 実測の最適点が $B^* = E/D$ と一致（例：1024bit で 86,580、2048bit で 630,026）。$B^* \propto k^{2.37}$ |
 | L0+L1 ハイブリッド | 上界を $B^*$ にすると OpenSSL 型より最大 33% 速い（2048bit）。ただし GMP の `mpz_nextprime`（区間篩）は、ハイブリッドより 7〜30% 短い時間で探索する |
@@ -191,4 +192,4 @@ python3 scripts/analyze_and_plot.py --results-dir results   # 本番の結果を
   - $c = -1, 2$ に $z = 1 + \sqrt{c}$ を使うと、$c = -1$ では判定が底 2 のオイラー判定と同値になり 2047 = 23·89 などを素数と誤り、$c = 2$ でも 1015429 = 521·1949 で誤ります（`test_u64_correctness` の 7. で実証）。$z = 2 + \sqrt{c}$ ではこの退化が起きません（同 7b.、`verify_khashin`）。
 - **計測の公平性**：方式を交互に測って開始点ごとに最小値をとり、共有環境の一時的な遅れを除いています。ベースライン（OpenSSL 型）も提案法と同じ方法で初期剰余を求めます。
 - **最適な上界の当てはめ**：上界の掃引（`bench_bigint --part B`）では、探索時間 $T = c + E\cdot(\text{L2 呼出}) + D\cdot(\text{L1 チェック})$ を相対誤差の重み付き最小二乗（重み $1/T^2$）で当てはめ、$B^*_{\mathrm{fit}} = E_{\mathrm{fit}}/D_{\mathrm{fit}}$ とその標準誤差（デルタ法）を CSV に出します。標準誤差が 25% を超えるときは決まらないとみなします（`fit_ok = 0`）。2048bit は L1 の項が探索時間の 1 割ほどしかないため、掃引を 3 回測って開始点ごとに最小値をとります。L1 の素数表は $4\times10^6$ まで（283,145 個、最後の素数 3,999,971）で、上界 $B$ と $B^*$ はこの値で頭打ちにします。2048bit では $E/D$ が $10^6$ を超える環境がある（Apple M2 で $1.4$〜$1.9\times10^6$）ため、$E/D > 3\times10^5$ のときは掃引の格子に 1,999,993 と 3,999,971 を加えます。また、各探索の初めに L1 の素数ごとに初期剰余を求める費用 $I$ を較正で測り、それを入れた補正版の理論値 $B^*_{\mathrm{corr}} = E/(D + I/S)$（$S$：探索 1 回あたりに L1 を通り抜ける候補の数の期待値 $k \ln 2 \prod_{p \le B}(1 - 1/p)$。$B$ について不動点として解く）を CSV の `I_ns`・`B_star_corr` に出し、掃引の格子（`grid = B_star_corr`）、図 4、表 5 にも加えます。`analyze_and_plot.py` は、$D$ を全ビット長で共通にした当てはめ（$B^* = E_k/D$）も計算し、図 4(b) と表 5（`tab5_cutoff_model.tex`）に出します。
-- **64bit 域の本番データ**：`results/bench_u64.csv` は Apple M2 での $[11, 10^8]$（A）、$2^{64}$ 直下（B・C）の計測です。$2^{32}$ 直下（D）と Khashin の原論文版の行は、このコードで `run_all_benchmarks.py --mode full --only nibble,u64` を実行すると加わります。
+- **64bit 域の本番データ**：`results/bench_u64.csv` と `results/nibble_entropy.csv` は Apple M2 での計測です（2026-12-10、commit d401237、バッテリー駆動・低電力モードなし・スリープなし）。`bench_u64.csv` には $[11, 10^8]$（A）、$2^{64}$ 直下（B・C）、$2^{32}$ 直下（D）と Khashin の原論文版の行があります。
